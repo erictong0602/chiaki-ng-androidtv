@@ -2,6 +2,8 @@
 
 package com.chiaking.tv.ui.screens.settings
 
+import android.content.ActivityNotFoundException
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,10 +31,16 @@ class SettingsTransferController(private val activity: ComponentActivity, databa
 
     private val exportLauncher = activity.registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if(uri == null) return@registerForActivityResult
+        export { json ->
+            SettingsDocumentIO.write(json) { activity.contentResolver.openOutputStream(uri) }
+        }
+    }
+
+    private fun export(write: suspend (String) -> Unit)
+    {
         activity.lifecycleScope.launch {
             try {
-                val json = backup.export()
-                SettingsDocumentIO.write(json) { activity.contentResolver.openOutputStream(uri) }
+                write(backup.export())
             } catch(e: CancellationException) {
                 throw e
             } catch(e: Exception) {
@@ -59,12 +67,30 @@ class SettingsTransferController(private val activity: ComponentActivity, databa
 
     fun launchExport()
     {
-        exportLauncher.launch("chiaki-settings.json")
+        try {
+            exportLauncher.launch(SettingsDocumentIO.BACKUP_NAME)
+        } catch(e: ActivityNotFoundException) {
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+                export { json ->
+                    val path = SettingsDocumentIO.writeToDownloads(json, activity.contentResolver)
+                    Toast.makeText(activity, activity.getString(R.string.export_saved_to_downloads, path), Toast.LENGTH_LONG).show()
+                }
+            else
+                showFilePickerUnavailable()
+        }
     }
 
     fun launchImport()
     {
-        importLauncher.launch(arrayOf("application/json"))
+        try {
+            importLauncher.launch(arrayOf("application/json"))
+        } catch(e: ActivityNotFoundException) {
+            showFilePickerUnavailable()
+        }
+    }
+
+    private fun showFilePickerUnavailable() {
+        Toast.makeText(activity, R.string.settings_file_picker_unavailable, Toast.LENGTH_LONG).show()
     }
 
     fun dismissImport()

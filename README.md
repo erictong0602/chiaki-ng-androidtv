@@ -104,7 +104,8 @@ Current version: **1.28.0-tv** (Android version code **37**).
   and the dialog only appears if no PIN is stored or the console rejected it
 - **Backup** — export/import registered + manual hosts as JSON (compatible with chiaki-ng's format);
   import asks to **Replace** or **Merge** with existing consoles and reports failures instead of
-  silently ignoring them
+  silently ignoring them. On Android 10 or later without a system file picker, export saves
+  the JSON in `Download/Chiaki` and displays the file name.
 
 ## Screenshots
 

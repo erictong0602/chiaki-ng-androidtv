@@ -314,6 +314,8 @@
 	<string name="coop_choose_account_hint">Use this controller to choose an account. Press Cross to join or Back to cancel.</string>
 	<string name="coop_account_unavailable">Already in use or unavailable</string>
     <string name="export_failed">Export failed: %1$s</string>
+    <string name="export_saved_to_downloads">Backup saved to %1$s</string>
+    <string name="settings_file_picker_unavailable">No file picker is available on this device.</string>
     <string name="psn_phone_instructions">Scan with a phone on the same network. Sign in and paste the redirect on the phone page.</string>
     <string name="psn_phone_qr">PSN sign-in QR code</string>
     <string name="psn_phone_expiry">Link valid for 10 minutes.</string>

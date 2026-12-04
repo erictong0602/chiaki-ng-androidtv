@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="export_saved_to_downloads">Back-up opgeslagen in %1$s</string>
+	<string name="settings_file_picker_unavailable">Er is geen bestandskiezer beschikbaar op dit apparaat.</string>
 	<string name="nat_port_guess_count">Aantal NAT-poortpogingen</string>
 	<string name="nat_port_guess_socket_count">Sockets voor NAT-poortpogingen</string>
 	<string name="network_default_count">Standaard (%1$d)</string>

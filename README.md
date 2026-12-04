@@ -20,7 +20,7 @@ Current version: **1.28.0-tv** (Android version code **37**).
   console type (PS5/PS4) prefilled
 - **Remote Play** — H.264 / H.265 / H.265 HDR, up to 1080p60, auto or manual bitrate (2000–50000 kbps),
   display modes Fit / Zoom / Stretch (*Settings → Stream → Display Mode*, also live on the HUD)
-- **Network tuning** — separate local and PSN quality settings, adjustable NAT port and socket counts
+- **Network tuning** — four quality presets for PS4/PS5 over local or PSN connections, adjustable NAT port and socket counts
   for PSN, a sustained packet loss warning, and a limit on the loss reported to the console for bitrate control.
   The HUD reports measured loss.
 - **Fast artifact recovery** — when a frame can't be repaired from redundant packets, the console
@@ -53,6 +53,8 @@ Current version: **1.28.0-tv** (Android version code **37**).
   a soft cyan glow, mirroring the console's own UI
 - **Dutch & English UI** — follows the system language
 - **Gamepad support** — full controller mapping incl. sticks, triggers, motion controls and rumble
+  with per-device face and shoulder button learning in *Settings → Controller*. TV users can
+  open **Touchpad** in the stream HUD and swipe using the primary controller's D-pad or left stick.
 - **PS5 local multiplayer** — additional gamepads can join the same Remote Play session using
   separate saved PSN accounts. Player 2 joining has been verified on a Shield TV and PS5;
   the game and console determine how many players can participate
@@ -105,7 +107,7 @@ Current version: **1.28.0-tv** (Android version code **37**).
 - **Backup** — export/import registered + manual hosts as JSON (compatible with chiaki-ng's format);
   import asks to **Replace** or **Merge** with existing consoles and reports failures instead of
   silently ignoring them. On Android 10 or later without a system file picker, export saves
-  the JSON in `Download/Chiaki` and displays the file name.
+  the JSON in `Download/Chiaki` and import offers the backups exported there by Chiaki.
 
 ## Screenshots
 

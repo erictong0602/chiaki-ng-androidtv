@@ -12,104 +12,88 @@ import com.chiaking.tv.ui.components.settings.*
 import com.chiaking.tv.ui.theme.*
 @Composable
 internal fun SettingsPanelScope.StreamSettingsPanel() {
-    Text(stringResource(R.string.local_stream_profile), style = MaterialTheme.typography.titleMedium)
+    val profile = viewModel.streamProfile
+    val settings = viewModel.videoSettings
+    val autoBitrate = remember(settings.resolution, settings.fps, settings.codec) { settings.preset.bitrate }
     SettingsCard(SurfaceFrosted) {
         TvCycleRow(
-            title = stringResource(R.string.resolution),
-            value = viewModel.resolution.title,
-            onNext = {
-                viewModel.resolution = Preferences.Resolution.values()[(viewModel.resolution.ordinal + 1) % Preferences.Resolution.values().size]
-            },
+            title = stringResource(R.string.stream_profile),
+            value = stringResource(
+                R.string.stream_profile_value,
+                stringResource(if(profile.consoleIsPs5) R.string.ps5 else R.string.ps4),
+                stringResource(if(profile.internet) R.string.internet_stream_profile else R.string.local_stream_profile)
+            ),
+            onNext = viewModel::nextStreamProfile,
             focusRequester = fr(1), onFocus = fb(1)
         )
         TvCycleRow(
-            title = stringResource(R.string.frames_per_second),
-            value = viewModel.fps.title,
+            title = stringResource(R.string.resolution),
+            value = settings.resolution.title,
             onNext = {
-                viewModel.fps = Preferences.FPS.values()[(viewModel.fps.ordinal + 1) % Preferences.FPS.values().size]
+                val next = Preferences.Resolution.entries.let { it[(settings.resolution.ordinal + 1) % it.size] }
+                viewModel.updateVideoSettings(settings.copy(resolution = next))
             },
             focusRequester = fr(2), onFocus = fb(2)
         )
         TvCycleRow(
-            title = stringResource(R.string.video_codec),
-            value = viewModel.codec.title,
+            title = stringResource(R.string.frames_per_second),
+            value = settings.fps.title,
             onNext = {
-                viewModel.codec = Preferences.Codec.values()[(viewModel.codec.ordinal + 1) % Preferences.Codec.values().size]
+                val next = Preferences.FPS.entries.let { it[(settings.fps.ordinal + 1) % it.size] }
+                viewModel.updateVideoSettings(settings.copy(fps = next))
             },
             focusRequester = fr(3), onFocus = fb(3)
         )
-        TvStepperRow(
-            title = stringResource(R.string.bitrate),
-            value = if(viewModel.bitrate == null) stringResource(R.string.bitrate_auto, viewModel.bitrateAuto)
-                else stringResource(R.string.bitrate_kbps, viewModel.bitrate!!),
-            summary = stringResource(R.string.bitrate_summary),
-            onStep = { steps ->
-                val base = viewModel.bitrate ?: viewModel.bitrateAuto
-                viewModel.bitrate = (base + steps * Preferences.BITRATE_STEP_KBPS)
-                    .coerceIn(Preferences.BITRATE_MIN_KBPS, Preferences.BITRATE_MAX_KBPS)
-            },
-            onReset = {
-                viewModel.bitrate = if(viewModel.bitrate == null) viewModel.bitrateAuto else null
+        TvCycleRow(
+            title = stringResource(R.string.video_codec),
+            value = settings.codec.title,
+            onNext = {
+                if(profile.consoleIsPs5) {
+                    val next = Preferences.Codec.entries.let { it[(settings.codec.ordinal + 1) % it.size] }
+                    viewModel.updateVideoSettings(settings.copy(codec = next))
+                }
             },
             focusRequester = fr(4), onFocus = fb(4)
+        )
+        TvStepperRow(
+            title = stringResource(R.string.bitrate),
+            value = settings.bitrate?.let { stringResource(R.string.bitrate_kbps, it) }
+                ?: stringResource(R.string.bitrate_auto, autoBitrate),
+            summary = stringResource(R.string.bitrate_summary),
+            onStep = { steps ->
+                val bitrate = ((settings.bitrate ?: autoBitrate) + steps * Preferences.BITRATE_STEP_KBPS)
+                    .coerceIn(Preferences.BITRATE_MIN_KBPS, Preferences.BITRATE_MAX_KBPS)
+                viewModel.updateVideoSettings(settings.copy(bitrate = bitrate))
+            },
+            onReset = { viewModel.updateVideoSettings(settings.copy(bitrate = null)) },
+            focusRequester = fr(5), onFocus = fb(5)
         )
         TvCycleRow(
             title = stringResource(R.string.display_mode),
             value = stringResource(viewModel.displayMode.titleRes),
             onNext = {
-                val values = Preferences.DisplayMode.values()
+                val values = Preferences.DisplayMode.entries
                 viewModel.displayMode = values[(viewModel.displayMode.ordinal + 1) % values.size]
             },
-            focusRequester = fr(5), onFocus = fb(5)
+            focusRequester = fr(6), onFocus = fb(6)
         )
         TvSwitchRow(
             stringResource(R.string.idr_on_fec_failure),
             stringResource(R.string.idr_on_fec_failure_summary),
             viewModel.idrOnFec,
             { viewModel.idrOnFec = it },
-            focusRequester = fr(6), onFocus = fb(6)
+            focusRequester = fr(7), onFocus = fb(7)
         )
     }
     Spacer(Modifier.height(12.dp))
     Text(stringResource(R.string.internet_stream_profile), style = MaterialTheme.typography.titleMedium)
     SettingsCard(SurfaceFrosted) {
-        TvCycleRow(
-            title = stringResource(R.string.resolution),
-            value = viewModel.internetResolution.title,
-            onNext = { viewModel.internetResolution = Preferences.Resolution.entries.let { it[(viewModel.internetResolution.ordinal + 1) % it.size] } },
-            focusRequester = fr(7), onFocus = fb(7)
-        )
-        TvCycleRow(
-            title = stringResource(R.string.frames_per_second),
-            value = viewModel.internetFps.title,
-            onNext = { viewModel.internetFps = Preferences.FPS.entries.let { it[(viewModel.internetFps.ordinal + 1) % it.size] } },
-            focusRequester = fr(8), onFocus = fb(8)
-        )
-        TvCycleRow(
-            title = stringResource(R.string.video_codec),
-            value = viewModel.internetCodec.title,
-            onNext = { viewModel.internetCodec = Preferences.Codec.entries.let { it[(viewModel.internetCodec.ordinal + 1) % it.size] } },
-            focusRequester = fr(9), onFocus = fb(9)
-        )
-        TvStepperRow(
-            title = stringResource(R.string.bitrate),
-            value = viewModel.internetBitrate?.let { stringResource(R.string.bitrate_kbps, it) }
-                ?: stringResource(R.string.bitrate_auto, viewModel.internetBitrateAuto),
-            summary = stringResource(R.string.bitrate_summary),
-            onStep = { steps ->
-                viewModel.internetBitrate = ((viewModel.internetBitrate ?: viewModel.internetBitrateAuto) +
-                    steps * Preferences.BITRATE_STEP_KBPS)
-                    .coerceIn(Preferences.BITRATE_MIN_KBPS, Preferences.BITRATE_MAX_KBPS)
-            },
-            onReset = { viewModel.internetBitrate = null },
-            focusRequester = fr(10), onFocus = fb(10)
-        )
         TvSwitchRow(
             stringResource(R.string.force_nat_port_guessing),
             stringResource(R.string.force_nat_port_guessing_summary),
             viewModel.forceNatPortGuessing,
             { viewModel.forceNatPortGuessing = it },
-            focusRequester = fr(11), onFocus = fb(11)
+            focusRequester = fr(8), onFocus = fb(8)
         )
         TvStepperRow(
             title = stringResource(R.string.nat_port_guess_count),
@@ -121,7 +105,7 @@ internal fun SettingsPanelScope.StreamSettingsPanel() {
                 viewModel.natPortGuessCount = (current + it * 5).coerceIn(1, 75)
             },
             onReset = { viewModel.natPortGuessCount = 0 },
-            focusRequester = fr(12), onFocus = fb(12)
+            focusRequester = fr(9), onFocus = fb(9)
         )
         TvStepperRow(
             title = stringResource(R.string.nat_port_guess_socket_count),
@@ -133,7 +117,7 @@ internal fun SettingsPanelScope.StreamSettingsPanel() {
                 viewModel.natPortGuessSocketCount = (current + it * 25).coerceIn(1, 500)
             },
             onReset = { viewModel.natPortGuessSocketCount = 0 },
-            focusRequester = fr(13), onFocus = fb(13)
+            focusRequester = fr(10), onFocus = fb(10)
         )
     }
     Spacer(Modifier.height(12.dp))
@@ -145,7 +129,7 @@ internal fun SettingsPanelScope.StreamSettingsPanel() {
             summary = stringResource(R.string.reported_packet_loss_max_summary),
             onStep = { viewModel.reportedPacketLossMaxPercent = (viewModel.reportedPacketLossMaxPercent + it).coerceIn(0, 100) },
             onReset = { viewModel.reportedPacketLossMaxPercent = 5 },
-            focusRequester = fr(14), onFocus = fb(14)
+            focusRequester = fr(11), onFocus = fb(11)
         )
         TvStepperRow(
             title = stringResource(R.string.packet_loss_warning),
@@ -154,7 +138,7 @@ internal fun SettingsPanelScope.StreamSettingsPanel() {
             summary = stringResource(R.string.packet_loss_warning_summary),
             onStep = { viewModel.packetLossWarningPercent = (viewModel.packetLossWarningPercent + it).coerceIn(0, 100) },
             onReset = { viewModel.packetLossWarningPercent = 3 },
-            focusRequester = fr(15), onFocus = fb(15)
+            focusRequester = fr(12), onFocus = fb(12)
         )
     }
 }

@@ -57,7 +57,7 @@ object StreamManager
 			host.host,
 			registeredHost.rpRegistKey,
 			registeredHost.rpKey,
-			preferences.videoProfile,
+			preferences.videoProfile(host.isPS5),
 			enableIDROnFECFailure = preferences.idrOnFecFailure,
 			reportedPacketLossMaxPercent = preferences.reportedPacketLossMaxPercent
 		)
@@ -112,7 +112,7 @@ object StreamManager
 			"",
 			ByteArray(16),
 			ByteArray(16),
-			preferences.internetVideoProfile,
+			preferences.videoProfile(ps5, internet = true),
 			psnAccountId,
 			holepunchSessionPtr,
 			autoRegist,
@@ -194,7 +194,7 @@ object StreamManager
 			return
 		scope.launch {
 			try {
-				val connectInfo = ConnectInfo(host.isPS5, addr, reg.rpRegistKey, reg.rpKey, preferences.videoProfile,
+				val connectInfo = ConnectInfo(host.isPS5, addr, reg.rpRegistKey, reg.rpKey, preferences.videoProfile(host.isPS5),
 					enableIDROnFECFailure = preferences.idrOnFecFailure,
 					reportedPacketLossMaxPercent = preferences.reportedPacketLossMaxPercent)
 				val input = StreamInput(context.applicationContext, preferences)

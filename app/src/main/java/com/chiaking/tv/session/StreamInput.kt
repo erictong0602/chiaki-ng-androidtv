@@ -40,6 +40,7 @@ class StreamInput(val context: Context, val preferences: Preferences)
                     {
                         keyControllerState = ControllerState()
                         motionControllerState = ControllerState()
+                        touchpad.close()
                         hudShortcut.reset()
                         controllerStateUpdated()
                     }
@@ -73,6 +74,7 @@ class StreamInput(val context: Context, val preferences: Preferences)
 
     fun dispose()
     {
+        touchpad.close()
         sensors.dispose()
         hudShortcut.reset()
         padManager.stop()
@@ -104,7 +106,7 @@ class StreamInput(val context: Context, val preferences: Preferences)
     private val sensors = StreamMotionSensors(context, preferences.motionEnabled, ::controllerStateUpdated)
     private var keyControllerState = ControllerState() // from KeyEvents
     private var motionControllerState = ControllerState() // from MotionEvents
-    var touchControllerState = ControllerState()
+    private var touchControllerState = ControllerState()
         set(value)
         {
             field = value
@@ -112,6 +114,16 @@ class StreamInput(val context: Context, val preferences: Preferences)
         }
 
     private val swapCrossMoon = preferences.swapCrossMoon
+    internal val touchpad = StreamTouchpad { touchControllerState = it }
+
+    internal fun openTouchpad() {
+        if(padManager.primaryDeviceId < 0) return
+        keyControllerState = ControllerState()
+        motionControllerState = ControllerState()
+        hudShortcut.reset()
+        controllerStateUpdated()
+        touchpad.open()
+    }
 
     fun observe(owner: LifecycleOwner) = sensors.observe(owner)
 

@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="choose_local_backup">Restore a local backup</string>
+	<string name="local_backup_file">Backup file</string>
+	<string name="no_local_backups">No Chiaki backups found in Download/Chiaki.</string>
+	<string name="stream_profile">Video profile</string>
+	<string name="stream_profile_value">%1$s · %2$s</string>
+	<string name="controller_mapping_device">Controller to map</string>
+	<string name="controller_mapping_start">Learn controller buttons</string>
+	<string name="controller_mapping_summary">Assign face and shoulder buttons for the selected controller</string>
+	<string name="controller_mapping_title">Map %1$s</string>
+	<string name="controller_mapping_prompt">Press %1$s on the controller (%2$d of %3$d). Use the TV remote to cancel.</string>
+	<string name="controller_mapping_duplicate">That button is already assigned. Press %1$s.</string>
+	<string name="controller_mapping_ready">Use the TV remote to save this mapping.</string>
+	<string name="controller_mapping_save">Save mapping</string>
+	<string name="controller_mapping_reset">Use default mapping</string>
+	<string name="stream_touchpad">Touchpad</string>
+	<string name="stream_touchpad_instructions">Touchpad · D-pad or left stick to swipe · × to click · ○ or Back to exit</string>
 	<string name="nat_port_guess_count">NAT port guesses</string>
 	<string name="nat_port_guess_socket_count">NAT guessing sockets</string>
 	<string name="network_default_count">Default (%1$d)</string>

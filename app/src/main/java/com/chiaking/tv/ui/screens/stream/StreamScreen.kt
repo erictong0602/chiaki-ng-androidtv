@@ -70,6 +70,10 @@ internal fun StreamScreen(
 	LaunchedEffect(coopChoice?.id) { if(coopChoice != null) session.hideHud() }
 	val disconnectDialogVisible by session.disconnectDialogVisible.collectAsState()
 	val displayRestricted by session.displayRestricted.collectAsState()
+	val touchpadOpen by session.input.touchpad.enabled.collectAsState()
+	LaunchedEffect(displayRestricted, state) {
+		if(displayRestricted || state !is StreamStateConnected) session.input.touchpad.close()
+	}
 	var goHomeFailed by remember(displayRestricted) { mutableStateOf(false) }
 	var pinDialog by remember { mutableStateOf<StreamStateLoginPinRequest?>(null) }
 	var quitDialog by remember { mutableStateOf<StreamStateQuit?>(null) }
@@ -213,10 +217,18 @@ internal fun StreamScreen(
 			onClose = closeAction,
 			modifier = Modifier.align(Alignment.BottomCenter)
 		)
-		highPacketLoss?.takeIf { coopChoice == null && !displayRestricted }?.let { loss ->
+		highPacketLoss?.takeIf { coopChoice == null && !displayRestricted && !touchpadOpen }?.let { loss ->
 			Text(
 				stringResource(R.string.stream_high_packet_loss, loss),
 				modifier = Modifier.align(Alignment.TopCenter).padding(16.dp)
+					.background(SurfaceFrosted, SelectionShape).padding(horizontal = 16.dp, vertical = 8.dp),
+				style = MaterialTheme.typography.labelLarge
+			)
+		}
+		if(touchpadOpen && !displayRestricted) {
+			Text(
+				stringResource(R.string.stream_touchpad_instructions),
+				modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp)
 					.background(SurfaceFrosted, SelectionShape).padding(horizontal = 16.dp, vertical = 8.dp),
 				style = MaterialTheme.typography.labelLarge
 			)

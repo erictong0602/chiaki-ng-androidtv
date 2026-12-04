@@ -33,7 +33,7 @@ import com.chiaking.tv.connect.WakeConnectController
 import com.chiaking.tv.discovery.DiscoveryManager
 import com.chiaking.tv.platform.tv.TvChannel
 import com.chiaking.tv.session.AwayController
-import com.chiaking.tv.session.ObeDualSenseKeys
+import com.chiaking.tv.session.ControllerKeyMapping
 import com.chiaking.tv.session.PadManager
 import com.chiaking.tv.session.StreamManager
 import com.chiaking.tv.ui.screens.stream.HudHatState
@@ -308,11 +308,13 @@ class MainActivity: ComponentActivity()
         }
     }
 
+    private val controllerKeyMapping by lazy { ControllerKeyMapping(this) }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean
     {
         if(screenStack.lastOrNull() !is ScreenStream)
             return super.dispatchKeyEvent(event)
-        val normalized = ObeDualSenseKeys.normalize(event)
+        val normalized = controllerKeyMapping.normalize(event)
         val route = dispatchStreamKeyEvent(normalized)
         val handled = when(route) {
             StreamKeyRoute.UI -> super.dispatchKeyEvent(normalized)
@@ -348,6 +350,20 @@ class MainActivity: ComponentActivity()
                 input.padManager.isSessionGamepad(event.device) && !input.padManager.isPrimary(event.deviceId))
             {
                 return if(input.dispatchKeyEvent(event)) StreamKeyRoute.CONTROLLER else StreamKeyRoute.SUPPRESSED
+            }
+            if(input != null && input.touchpad.enabled.value)
+            {
+                if(event.keyCode == KeyEvent.KEYCODE_BACK ||
+                    (sessionGamepad && event.keyCode == KeyEvent.KEYCODE_BUTTON_B))
+                {
+                    if(event.action == KeyEvent.ACTION_UP) input.touchpad.close()
+                    return StreamKeyRoute.STREAM_CONTROL
+                }
+                if(sessionGamepad) {
+                    input.touchpad.key(event)
+                    return StreamKeyRoute.STREAM_CONTROL
+                }
+                return StreamKeyRoute.SUPPRESSED
             }
             if(event.keyCode == KeyEvent.KEYCODE_BACK)
             {
@@ -409,6 +425,13 @@ class MainActivity: ComponentActivity()
         if(streamScreen != null)
         {
             if(coopPickerController?.handleMotion(event) == true) return true
+            val input = StreamManager.input
+            if(input != null && input.touchpad.enabled.value && input.padManager.isSessionGamepad(event.device) &&
+                input.padManager.isPrimary(event.deviceId))
+            {
+                input.touchpad.motion(event)
+                return true
+            }
             if(coopPickerController?.choice?.value != null && StreamManager.input?.padManager?.isSessionGamepad(event.device) == true) {
                 StreamManager.input?.onGenericMotionEvent(event)
                 return true

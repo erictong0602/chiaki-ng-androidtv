@@ -292,6 +292,10 @@ fun StreamHud(
                                 if(session.goHome()) session.hideHud()
                             }
                         )
+                        Preferences.HudItemKind.TOUCHPAD -> chip(
+                            i, stringResource(R.string.stream_touchpad), "", "",
+                            onClick = session::openTouchpad
+                        )
                     }
                 }
             }

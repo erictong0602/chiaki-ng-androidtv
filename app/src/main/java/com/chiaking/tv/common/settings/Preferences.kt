@@ -3,15 +3,11 @@
 package com.chiaking.tv.common.settings
 
 import android.content.Context
-import android.content.SharedPreferences
 import com.chiaking.tv.R
 import com.metallic.chiaki.lib.Codec
 import com.metallic.chiaki.lib.ConnectVideoProfile
 import com.metallic.chiaki.lib.VideoFPSPreset
 import com.metallic.chiaki.lib.VideoResolutionPreset
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlin.math.max
 import kotlin.math.min
 
@@ -97,7 +93,8 @@ class Preferences(context: Context)
 		PITCH("pitch", R.string.mic_pitch),
 		CPU("cpu", R.string.cpu),
 		CLOSE("close", R.string.hud_close),
-		CONSOLE_HOME("console_home", R.string.stream_go_home)
+		CONSOLE_HOME("console_home", R.string.stream_go_home),
+		TOUCHPAD("touchpad", R.string.stream_touchpad)
 	}
 
 	data class HudItemEntry(val kind: HudItemKind, val enabled: Boolean)
@@ -162,13 +159,6 @@ class Preferences(context: Context)
 	}
 
 	private val sharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-	private val sharedPreferenceChangeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-		when(key)
-		{
-			resolutionDefaultKey -> _bitrateAutoFlow.value = bitrateAuto
-		}
-	}.also { sharedPreferences.registerOnSharedPreferenceChangeListener(it) }
-
 	var discoveryEnabled
 		get() = sharedPreferences.getBoolean(discoveryEnabledKey, true)
 		set(value) { sharedPreferences.edit().putBoolean(discoveryEnabledKey, value).apply() }
@@ -378,60 +368,49 @@ class Preferences(context: Context)
 				.apply()
 		}
 
-	var resolution
-		get() = sharedPreferences.getString(resolutionDefaultKey, resolutionDefault.value)?.let { value ->
-			Resolution.values().firstOrNull { it.value == value }
-		} ?: resolutionDefault
-		set(value) { sharedPreferences.edit().putString(resolutionDefaultKey, value.value).apply() }
+	enum class VideoProfile(val consoleIsPs5: Boolean, val internet: Boolean) {
+		PS5_LOCAL(true, false), PS5_INTERNET(true, true),
+		PS4_LOCAL(false, false), PS4_INTERNET(false, true)
+	}
 
-	var fps
-		get() = sharedPreferences.getString(fpsKey, fpsDefault.value)?.let { value ->
-			FPS.values().firstOrNull { it.value == value }
-		} ?: fpsDefault
-		set(value) { sharedPreferences.edit().putString(fpsKey, value.value).apply() }
+	data class VideoSettings(val resolution: Resolution, val fps: FPS, val codec: Codec, val bitrate: Int?) {
+		val preset get() = ConnectVideoProfile.preset(resolution.preset, fps.preset, codec.codec)
+		fun connectProfile() = preset.let { profile -> bitrate?.let { profile.copy(bitrate = it) } ?: profile }
+	}
+
+	private fun VideoProfile.key(base: String): String = when(this) {
+		VideoProfile.PS5_LOCAL -> base
+		VideoProfile.PS5_INTERNET -> "internet_$base"
+		VideoProfile.PS4_LOCAL -> "ps4_$base"
+		VideoProfile.PS4_INTERNET -> "ps4_internet_$base"
+	}
+
+	fun videoSettings(profile: VideoProfile): VideoSettings {
+		val defaultResolution = if(profile.internet || !profile.consoleIsPs5) Resolution.RES_720P else resolutionDefault
+		val defaultFps = if(profile.internet) FPS.FPS_30 else fpsDefault
+		val defaultCodec = if(!profile.consoleIsPs5 || profile.internet) Codec.CODEC_H264 else codecDefault
+		val resolution = Resolution.entries.firstOrNull {
+			it.value == sharedPreferences.getString(profile.key(resolutionDefaultKey), null)
+		} ?: defaultResolution
+		val fps = FPS.entries.firstOrNull { it.value == sharedPreferences.getString(profile.key(fpsKey), null) } ?: defaultFps
+		val codec = Codec.entries.firstOrNull { it.value == sharedPreferences.getString(profile.key(codecKey), null) } ?: defaultCodec
+		val bitrate = sharedPreferences.getInt(profile.key(bitrateKey), 0).takeIf { it != 0 }?.let(::validateBitrate)
+		return VideoSettings(resolution, fps, if(profile.consoleIsPs5) codec else Codec.CODEC_H264, bitrate)
+	}
+
+	fun saveVideoSettings(profile: VideoProfile, settings: VideoSettings) {
+		sharedPreferences.edit()
+			.putString(profile.key(resolutionDefaultKey), settings.resolution.value)
+			.putString(profile.key(fpsKey), settings.fps.value)
+			.putString(profile.key(codecKey), (if(profile.consoleIsPs5) settings.codec else Codec.CODEC_H264).value)
+			.putInt(profile.key(bitrateKey), settings.bitrate?.let(::validateBitrate) ?: 0)
+			.apply()
+	}
+
+	fun videoProfile(ps5: Boolean, internet: Boolean = false): ConnectVideoProfile =
+		videoSettings(VideoProfile.entries.first { it.consoleIsPs5 == ps5 && it.internet == internet }).connectProfile()
 
 	fun validateBitrate(bitrate: Int) = max(BITRATE_MIN_KBPS, min(BITRATE_MAX_KBPS, bitrate))
-	var bitrate
-		get() = sharedPreferences.getInt(bitrateKey, 0).let { if(it == 0) null else validateBitrate(it) }
-		set(value) { sharedPreferences.edit().putInt(bitrateKey, if(value != null) validateBitrate(value) else 0).apply() }
-	val bitrateAuto get() = videoProfileDefaultBitrate.bitrate
-	private val _bitrateAutoFlow by lazy { MutableStateFlow(bitrateAuto) }
-	val bitrateAutoFlow: StateFlow<Int> get() = _bitrateAutoFlow.asStateFlow()
-
-	var codec
-		get() = sharedPreferences.getString(codecKey, codecDefault.value)?.let { value ->
-			Codec.values().firstOrNull { it.value == value }
-		} ?: codecDefault
-		set(value) { sharedPreferences.edit().putString(codecKey, value.value).apply() }
-
-	private val videoProfileDefaultBitrate get() = ConnectVideoProfile.preset(resolution.preset, fps.preset, codec.codec)
-	val videoProfile get() = videoProfileDefaultBitrate.let {
-		val bitrate = bitrate
-		if(bitrate == null)
-			it
-		else
-			it.copy(bitrate = bitrate)
-	}
-
-	var internetResolution
-		get() = Resolution.entries.firstOrNull { it.value == sharedPreferences.getString("internet_resolution", null) }
-			?: Resolution.RES_720P
-		set(value) { sharedPreferences.edit().putString("internet_resolution", value.value).apply() }
-	var internetFps
-		get() = FPS.entries.firstOrNull { it.value == sharedPreferences.getString("internet_fps", null) } ?: FPS.FPS_30
-		set(value) { sharedPreferences.edit().putString("internet_fps", value.value).apply() }
-	var internetCodec
-		get() = Codec.entries.firstOrNull { it.value == sharedPreferences.getString("internet_codec", null) }
-			?: Codec.CODEC_H264
-		set(value) { sharedPreferences.edit().putString("internet_codec", value.value).apply() }
-	var internetBitrate
-		get() = sharedPreferences.getInt("internet_bitrate", 0).takeIf { it != 0 }?.let(::validateBitrate)
-		set(value) { sharedPreferences.edit().putInt("internet_bitrate", value?.let(::validateBitrate) ?: 0).apply() }
-	private val internetPreset get() = ConnectVideoProfile.preset(internetResolution.preset, internetFps.preset, internetCodec.codec)
-	val internetBitrateAuto get() = internetPreset.bitrate
-	val internetVideoProfile get() = internetPreset.let { profile ->
-		internetBitrate?.let { profile.copy(bitrate = it) } ?: profile
-	}
 
 	var forceNatPortGuessing
 		get() = sharedPreferences.getBoolean("force_nat_port_guessing", false)

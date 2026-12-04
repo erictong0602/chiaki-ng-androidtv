@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="choose_local_backup">Een lokale back-up herstellen</string>
+	<string name="local_backup_file">Back-upbestand</string>
+	<string name="no_local_backups">Geen Chiaki-back-ups gevonden in Download/Chiaki.</string>
+	<string name="stream_profile">Videoprofiel</string>
+	<string name="stream_profile_value">%1$s · %2$s</string>
+	<string name="controller_mapping_device">In te stellen controller</string>
+	<string name="controller_mapping_start">Controllerknoppen instellen</string>
+	<string name="controller_mapping_summary">Stel de actieknoppen en schouderknoppen in voor de gekozen controller</string>
+	<string name="controller_mapping_title">%1$s instellen</string>
+	<string name="controller_mapping_prompt">Druk op %1$s op de controller (%2$d van %3$d). Annuleer met de tv-afstandsbediening.</string>
+	<string name="controller_mapping_duplicate">Die knop is al toegewezen. Druk op %1$s.</string>
+	<string name="controller_mapping_ready">Sla de indeling op met de tv-afstandsbediening.</string>
+	<string name="controller_mapping_save">Indeling opslaan</string>
+	<string name="controller_mapping_reset">Standaardindeling gebruiken</string>
+	<string name="stream_touchpad">Touchpad</string>
+	<string name="stream_touchpad_instructions">Touchpad · Veeg met de D-pad of linker stick · Klik met × · Sluit met ○ of Terug</string>
 	<string name="export_saved_to_downloads">Back-up opgeslagen in %1$s</string>
 	<string name="settings_file_picker_unavailable">Er is geen bestandskiezer beschikbaar op dit apparaat.</string>
 	<string name="nat_port_guess_count">Aantal NAT-poortpogingen</string>

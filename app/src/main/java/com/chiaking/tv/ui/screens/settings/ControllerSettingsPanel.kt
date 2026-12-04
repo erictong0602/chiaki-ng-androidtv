@@ -9,6 +9,15 @@ import com.chiaking.tv.ui.components.settings.*
 import com.chiaking.tv.ui.theme.*
 @Composable
 internal fun SettingsPanelScope.ControllerSettingsPanel() {
+    val gamepads = viewModel.controllerDevices.filter {
+        it.name != "OBE R3 Keyboard" && it.descriptor != viewModel.navigationOnlyControllerDescriptor
+    }
+    var mappingDeviceId by remember { mutableIntStateOf(-1) }
+    var showMapping by remember { mutableStateOf(false) }
+    val mappingDevice = gamepads.firstOrNull { it.id == mappingDeviceId } ?: gamepads.firstOrNull()
+    if(showMapping && mappingDevice != null) {
+        ControllerMappingDialog(mappingDevice) { showMapping = false }
+    }
     SettingsCard(SurfaceFrosted) {
         TvSwitchRow(
             stringResource(R.string.swap_cross_moon),
@@ -71,5 +80,19 @@ internal fun SettingsPanelScope.ControllerSettingsPanel() {
         )
         Text(stringResource(R.string.navigation_only_controller_summary),
             style = MaterialTheme.typography.bodyMedium, color = OnSurfaceMuted)
+        if(mappingDevice != null) {
+            TvCycleRow(
+                title = stringResource(R.string.controller_mapping_device),
+                value = mappingDevice.name,
+                onNext = { mappingDeviceId = gamepads[(gamepads.indexOf(mappingDevice) + 1) % gamepads.size].id },
+                focusRequester = fr(8), onFocus = fb(8)
+            )
+            TvActionRow(
+                stringResource(R.string.controller_mapping_start),
+                stringResource(R.string.controller_mapping_summary),
+                { showMapping = true },
+                focusRequester = fr(9), onFocus = fb(9)
+            )
+        }
     }
 }

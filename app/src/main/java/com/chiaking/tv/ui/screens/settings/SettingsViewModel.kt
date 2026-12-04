@@ -91,7 +91,6 @@ internal class SettingsViewModel(context: Context, database: AppDatabase, privat
         }
     }
 
-    val bitrateAuto get() = preferences.bitrateAuto
     var audioDevices by mutableStateOf(AudioDevices.outputDevices(appContext))
         private set
     var micDevices by mutableStateOf(AudioDevices.inputDevices(appContext))
@@ -130,15 +129,20 @@ internal class SettingsViewModel(context: Context, database: AppDatabase, privat
         micDeviceIndex = micDevices.indexOfFirst { it.first == preferences.micDeviceName }.coerceAtLeast(0)
     }
 
-    var resolution by preferenceState({ preferences.resolution }, { preferences.resolution = it })
-    var fps by preferenceState({ preferences.fps }, { preferences.fps = it })
-    var codec by preferenceState({ preferences.codec }, { preferences.codec = it })
-    var bitrate by preferenceState({ preferences.bitrate }, { preferences.bitrate = it })
-    var internetResolution by preferenceState({ preferences.internetResolution }, { preferences.internetResolution = it })
-    var internetFps by preferenceState({ preferences.internetFps }, { preferences.internetFps = it })
-    var internetCodec by preferenceState({ preferences.internetCodec }, { preferences.internetCodec = it })
-    var internetBitrate by preferenceState({ preferences.internetBitrate }, { preferences.internetBitrate = it })
-    val internetBitrateAuto get() = preferences.internetBitrateAuto
+    var streamProfile by mutableStateOf(Preferences.VideoProfile.PS5_LOCAL)
+        private set
+    var videoSettings by mutableStateOf(preferences.videoSettings(streamProfile))
+        private set
+
+    fun nextStreamProfile() {
+        streamProfile = Preferences.VideoProfile.entries.let { it[(streamProfile.ordinal + 1) % it.size] }
+        videoSettings = preferences.videoSettings(streamProfile)
+    }
+
+    fun updateVideoSettings(settings: Preferences.VideoSettings) {
+        preferences.saveVideoSettings(streamProfile, settings)
+        videoSettings = preferences.videoSettings(streamProfile)
+    }
     var forceNatPortGuessing by preferenceState({ preferences.forceNatPortGuessing }, { preferences.forceNatPortGuessing = it })
     var natPortGuessCount by preferenceState({ preferences.natPortGuessCount }, { preferences.natPortGuessCount = it })
     var natPortGuessSocketCount by preferenceState({ preferences.natPortGuessSocketCount }, { preferences.natPortGuessSocketCount = it })

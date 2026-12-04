@@ -29,8 +29,6 @@ internal object ObeDualSenseKeys {
             317 -> KeyEvent.KEYCODE_BUTTON_SELECT
             else -> return event
         }
-        if(keyCode == event.keyCode) return event
-        return KeyEvent(event.downTime, event.eventTime, event.action, keyCode, event.repeatCount,
-            event.metaState, event.deviceId, event.scanCode, event.flags, event.source)
+        return event.withKeyCode(keyCode)
     }
 }

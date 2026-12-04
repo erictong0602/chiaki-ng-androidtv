@@ -133,6 +133,7 @@ class StreamSession(val connectInfo: ConnectInfo, val logManager: LogManager, va
 			return
 		stopped = true
 		connected = false
+		input.touchpad.close()
 		coopPlayers.stop()
 		videoWatchdog?.cancel()
 		stopMicCapture()
@@ -352,6 +353,13 @@ class StreamSession(val connectInfo: ConnectInfo, val logManager: LogManager, va
 	}
 
 	fun goHome(): Boolean = _state.value is StreamStateConnected && session?.goHome() == true
+
+	fun openTouchpad() {
+		if(_state.value is StreamStateConnected && input.padManager.primaryDeviceId >= 0) {
+			hideHud()
+			input.openTouchpad()
+		}
+	}
 
 	/** Marks the session as disconnecting and switches to the disconnecting state. */
 	fun markDisconnecting()

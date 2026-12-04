@@ -321,7 +321,7 @@ class MainActivity: ComponentActivity()
         if(preferences.controllerInputDiagnostics && event.device?.let { PadManager.isGamepad(it) } == true)
             android.util.Log.i("ChiakiInput",
                 "device=${event.deviceId} source=0x${event.source.toString(16)} " +
-                    "action=${KeyEvent.actionToString(event.action)} scan=${event.scanCode} " +
+                    "action=${event.action} scan=${event.scanCode} " +
                     "raw=${KeyEvent.keyCodeToString(event.keyCode)} " +
                     "mapped=${KeyEvent.keyCodeToString(normalized.keyCode)} route=$route handled=$handled")
         return handled

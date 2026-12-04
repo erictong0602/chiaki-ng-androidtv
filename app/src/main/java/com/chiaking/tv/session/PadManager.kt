@@ -108,7 +108,7 @@ class PadManager(context: Context, private val preferences: Preferences)
 		val allDevices = InputDevice.getDeviceIds().map { InputDevice.getDevice(it) }.filterNotNull()
 		val infos = allDevices.map { PadDeviceInfo(it.id, it.descriptor, it.name, it.vendorId, it.productId, it.sources, it.isVirtual) }
 		val navigationOnly = preferences.navigationOnlyControllerDescriptor
-		navigationOnlyDeviceIds = infos.filter { navigationOnly.isNotEmpty() && it.descriptor == navigationOnly }.map { it.id }.toSet()
+		navigationOnlyDeviceIds = infos.filter { it.isNavigationOnly(navigationOnly) }.map { it.id }.toSet()
 		val preferred = preferredPrimaryPad(infos, preferences.primaryControllerDescriptor, primaryDeviceId, navigationOnly)
 		val devices = allDevices.filter { isSessionGamepad(it) }
 		deviceSlots.update(devices.map { it.id }, preferred)

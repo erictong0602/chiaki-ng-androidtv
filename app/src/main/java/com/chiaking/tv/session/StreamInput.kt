@@ -202,6 +202,7 @@ class StreamInput(val context: Context, val preferences: Preferences)
             KeyEvent.KEYCODE_BUTTON_THUMBL -> ControllerState.BUTTON_L3
             KeyEvent.KEYCODE_BUTTON_THUMBR -> ControllerState.BUTTON_R3
             KeyEvent.KEYCODE_BUTTON_START -> ControllerState.BUTTON_OPTIONS
+            KeyEvent.KEYCODE_MEDIA_RECORD -> ControllerState.BUTTON_SHARE
             KeyEvent.KEYCODE_BUTTON_C -> ControllerState.BUTTON_PS
             KeyEvent.KEYCODE_BUTTON_MODE -> ControllerState.BUTTON_PS
             else -> return false
@@ -358,6 +359,7 @@ class StreamInput(val context: Context, val preferences: Preferences)
             KeyEvent.KEYCODE_BUTTON_THUMBL -> ControllerState.BUTTON_L3
             KeyEvent.KEYCODE_BUTTON_THUMBR -> ControllerState.BUTTON_R3
             KeyEvent.KEYCODE_BUTTON_START -> ControllerState.BUTTON_OPTIONS
+            KeyEvent.KEYCODE_MEDIA_RECORD -> ControllerState.BUTTON_SHARE
             KeyEvent.KEYCODE_BUTTON_C -> ControllerState.BUTTON_PS
             KeyEvent.KEYCODE_BUTTON_MODE -> ControllerState.BUTTON_PS
             else -> return false

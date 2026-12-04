@@ -136,6 +136,8 @@
 	<string name="auto_connect_console">Auto-connect Console</string>
 	<string name="verbose_logs">Verbose Logs</string>
 	<string name="verbose_logs_summary">Write detailed session logs for debugging</string>
+	<string name="controller_input_diagnostics">Controller Input Diagnostics</string>
+	<string name="controller_input_diagnostics_summary">Log gamepad key codes and how Chiaki handles them during streaming</string>
 	<string name="session_logs">Session Logs</string>
 	<string name="session_logs_summary">View recorded session logs</string>
 	<string name="registered_consoles">Registered Consoles</string>

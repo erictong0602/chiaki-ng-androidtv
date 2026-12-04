@@ -143,6 +143,8 @@ internal class SettingsViewModel(context: Context, database: AppDatabase, privat
     var primaryControllerDescriptor by preferenceState({ preferences.primaryControllerDescriptor }, { preferences.primaryControllerDescriptor = it })
     var navigationOnlyControllerDescriptor by preferenceState({ preferences.navigationOnlyControllerDescriptor }, { preferences.navigationOnlyControllerDescriptor = it })
     var logVerbose by preferenceState({ preferences.logVerbose }, { preferences.logVerbose = it })
+    var controllerInputDiagnostics by preferenceState(
+        { preferences.controllerInputDiagnostics }, { preferences.controllerInputDiagnostics = it })
     var volume by preferenceState({ preferences.audioVolume }, { preferences.audioVolume = it })
     var bufferMs by preferenceState({ preferences.audioBufferMs }, { preferences.audioBufferMs = it })
     var autoConnect by preferenceState({ preferences.autoConnectEnabled }, { preferences.autoConnectEnabled = it })

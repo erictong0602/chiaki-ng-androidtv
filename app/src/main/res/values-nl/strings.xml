@@ -135,6 +135,8 @@
 	<string name="auto_connect_console">Automatisch verbinden met console</string>
 	<string name="verbose_logs">Uitgebreide logboeken</string>
 	<string name="verbose_logs_summary">Gedetailleerde sessielogboeken schrijven voor debugging</string>
+	<string name="controller_input_diagnostics">Diagnose van controllerinvoer</string>
+	<string name="controller_input_diagnostics_summary">Registreer tijdens het streamen de toetscodes van de controller en hoe Chiaki ze verwerkt</string>
 	<string name="session_logs">Sessielogboeken</string>
 	<string name="session_logs_summary">Bewaarde sessielogboeken bekijken</string>
 	<string name="registered_consoles">Geregistreerde consoles</string>

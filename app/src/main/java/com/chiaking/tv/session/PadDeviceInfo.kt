@@ -14,8 +14,11 @@ internal data class PadDeviceInfo(
     val virtual: Boolean,
 ) {
     val isGamepad get() = isGamepadSource(sources, virtual)
-    fun isSessionGamepad(navigationOnlyDescriptor: String) = isGamepad &&
-        (navigationOnlyDescriptor.isEmpty() || descriptor != navigationOnlyDescriptor)
+    fun isNavigationOnly(navigationOnlyDescriptor: String) =
+        name == "OBE R3 Keyboard" ||
+            (navigationOnlyDescriptor.isNotEmpty() && descriptor == navigationOnlyDescriptor)
+    fun isSessionGamepad(navigationOnlyDescriptor: String) =
+        isGamepad && !isNavigationOnly(navigationOnlyDescriptor)
     // Bluetooth often reports the generic name "Wireless Controller"; use Sony HID IDs first.
     val isDualSense get() = vendorId == 0x054c && (productId == 0x0ce6 || productId == 0x0df2) ||
         (vendorId == 0 || vendorId == 0x054c) && name.contains("DualSense", ignoreCase = true)

@@ -118,6 +118,7 @@ class Preferences(context: Context)
 		const val motionEnabledKey = "motion_enabled"
 		const val buttonHapticEnabledKey = "button_haptic_enabled"
 		const val logVerboseKey = "log_verbose"
+		const val controllerInputDiagnosticsKey = "controller_input_diagnostics"
 		const val swapCrossMoonKey = "swap_cross_moon"
 		const val dpadAsControllerKey = "dpad_as_controller"
 		const val primaryControllerDescriptorKey = "primary_controller_descriptor"
@@ -186,6 +187,13 @@ class Preferences(context: Context)
 	var logVerbose
 		get() = sharedPreferences.getBoolean(logVerboseKey, false)
 		set(value) { sharedPreferences.edit().putBoolean(logVerboseKey, value).apply() }
+
+	var controllerInputDiagnostics
+		get() = sharedPreferences.getBoolean(controllerInputDiagnosticsKey, false)
+		set(value) {
+			sharedPreferences.edit().putBoolean(controllerInputDiagnosticsKey, value).apply()
+			android.util.Log.i("ChiakiInput", "Controller input diagnostics ${if(value) "enabled" else "disabled"}")
+		}
 
 	var swapCrossMoon
 		get() = sharedPreferences.getBoolean(swapCrossMoonKey, false)

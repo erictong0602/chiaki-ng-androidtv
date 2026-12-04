@@ -33,6 +33,8 @@ import com.chiaking.tv.connect.WakeConnectController
 import com.chiaking.tv.discovery.DiscoveryManager
 import com.chiaking.tv.platform.tv.TvChannel
 import com.chiaking.tv.session.AwayController
+import com.chiaking.tv.session.ObeDualSenseKeys
+import com.chiaking.tv.session.PadManager
 import com.chiaking.tv.session.StreamManager
 import com.chiaking.tv.ui.screens.stream.HudHatState
 import com.chiaking.tv.session.StreamStateConnected
@@ -308,22 +310,44 @@ class MainActivity: ComponentActivity()
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean
     {
+        if(screenStack.lastOrNull() !is ScreenStream)
+            return super.dispatchKeyEvent(event)
+        val normalized = ObeDualSenseKeys.normalize(event)
+        val route = dispatchStreamKeyEvent(normalized)
+        val handled = when(route) {
+            StreamKeyRoute.UI -> super.dispatchKeyEvent(normalized)
+            else -> true
+        }
+        if(preferences.controllerInputDiagnostics && event.device?.let { PadManager.isGamepad(it) } == true)
+            android.util.Log.i("ChiakiInput",
+                "device=${event.deviceId} source=0x${event.source.toString(16)} " +
+                    "action=${KeyEvent.actionToString(event.action)} scan=${event.scanCode} " +
+                    "raw=${KeyEvent.keyCodeToString(event.keyCode)} " +
+                    "mapped=${KeyEvent.keyCodeToString(normalized.keyCode)} route=$route handled=$handled")
+        return handled
+    }
+
+    private enum class StreamKeyRoute { UI, CONTROLLER, STREAM_CONTROL, SUPPRESSED }
+
+    private fun dispatchStreamKeyEvent(event: KeyEvent): StreamKeyRoute
+    {
         val streamScreen = screenStack.lastOrNull() as? ScreenStream
         if(streamScreen != null)
         {
             val session = streamScreen.session
             val input = StreamManager.input
-            if(coopPickerController?.handleKey(event) == true) return true
+            val sessionGamepad = input?.padManager?.isSessionGamepad(event.device) == true
+            val navigationOnly = input?.padManager?.isNavigationOnly(event.deviceId) == true
+            if(coopPickerController?.handleKey(event) == true) return StreamKeyRoute.STREAM_CONTROL
             if(coopPickerController?.choice?.value != null && input != null && input.padManager.isSessionGamepad(event.device)) {
-                if(input.padManager.isPrimary(event.deviceId) && input.onHudComboKeyEvent(event)) return true
-                input.dispatchKeyEvent(event)
-                return true
+                if(input.padManager.isPrimary(event.deviceId) && input.onHudComboKeyEvent(event))
+                    return StreamKeyRoute.STREAM_CONTROL
+                return if(input.dispatchKeyEvent(event)) StreamKeyRoute.CONTROLLER else StreamKeyRoute.SUPPRESSED
             }
             if(input != null && session.state.value is StreamStateConnected &&
                 input.padManager.isSessionGamepad(event.device) && !input.padManager.isPrimary(event.deviceId))
             {
-                input.dispatchKeyEvent(event)
-                return true
+                return if(input.dispatchKeyEvent(event)) StreamKeyRoute.CONTROLLER else StreamKeyRoute.SUPPRESSED
             }
             if(event.keyCode == KeyEvent.KEYCODE_BACK)
             {
@@ -331,21 +355,23 @@ class MainActivity: ComponentActivity()
                 {
                     if(event.action == KeyEvent.ACTION_UP)
                         session.hideHud()
-                    return true
+                    return StreamKeyRoute.STREAM_CONTROL
                 }
                 if(session.disconnectDialogVisible.value)
                 {
                     if(event.action == KeyEvent.ACTION_UP)
                         session.dismissDisconnectDialog()
-                    return true
+                    return StreamKeyRoute.STREAM_CONTROL
                 }
                 // BACK from the gamepad (Create button) goes to the console as the PS button;
                 // BACK from the remote opens the Sleep/Disconnect dialog
                 if(session.state.value is StreamStateConnected)
-                    StreamManager.input?.let { if(it.dispatchKeyEvent(event)) return true }
+                    StreamManager.input?.let { if(it.dispatchKeyEvent(event)) return StreamKeyRoute.CONTROLLER }
                 if(event.action == KeyEvent.ACTION_UP)
                 {
-                    if(session.state.value is StreamStateConnected)
+                    if(session.state.value is StreamStateConnected && navigationOnly)
+                        session.requestDisconnectDialog()
+                    else if(session.state.value is StreamStateConnected)
                         when(preferences.disconnectAction)
                         {
                             Preferences.DisconnectAction.SLEEP -> sleepConsoleAway()
@@ -355,24 +381,26 @@ class MainActivity: ComponentActivity()
                     else
                         disconnectStream()
                 }
-                return true
+                return StreamKeyRoute.STREAM_CONTROL
             }
             // L3+R3 always toggles the HUD, even while it is open (and never reaches the console)
             if(StreamManager.input?.onHudComboKeyEvent(event) == true)
-                return true
+                return StreamKeyRoute.STREAM_CONTROL
             // While the HUD is open, only D-pad + cross navigate it — everything else goes to the game
             if(session.hudVisible.value)
             {
                 if(event.keyCode == KeyEvent.KEYCODE_BUTTON_A ||
                     event.keyCode == KeyEvent.KEYCODE_DPAD_UP || event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
                     event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
-                    return super.dispatchKeyEvent(event)
-                StreamManager.input?.let { if(it.dispatchKeyEvent(event)) return true }
+                    return StreamKeyRoute.UI
+                StreamManager.input?.let { if(it.dispatchKeyEvent(event)) return StreamKeyRoute.CONTROLLER }
             }
             else
-                StreamManager.input?.let { if(it.dispatchKeyEvent(event)) return true }
+                StreamManager.input?.let { if(it.dispatchKeyEvent(event)) return StreamKeyRoute.CONTROLLER }
+            if(sessionGamepad && session.state.value is StreamStateConnected)
+                return StreamKeyRoute.SUPPRESSED
         }
-        return super.dispatchKeyEvent(event)
+        return StreamKeyRoute.UI
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean

@@ -81,5 +81,12 @@ internal fun SettingsPanelScope.GeneralSettingsPanel() {
             onShowLogs,
             focusRequester = fr(9), onFocus = fb(9)
         )
+        TvSwitchRow(
+            stringResource(R.string.controller_input_diagnostics),
+            stringResource(R.string.controller_input_diagnostics_summary),
+            viewModel.controllerInputDiagnostics,
+            { viewModel.controllerInputDiagnostics = it },
+            focusRequester = fr(10), onFocus = fb(10)
+        )
     }
 }

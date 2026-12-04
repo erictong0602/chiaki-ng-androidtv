@@ -111,5 +111,50 @@ internal fun SettingsPanelScope.StreamSettingsPanel() {
             { viewModel.forceNatPortGuessing = it },
             focusRequester = fr(11), onFocus = fb(11)
         )
+        TvStepperRow(
+            title = stringResource(R.string.nat_port_guess_count),
+            value = if(viewModel.natPortGuessCount == 0) stringResource(R.string.network_default_count, 75)
+                else viewModel.natPortGuessCount.toString(),
+            summary = null,
+            onStep = {
+                val current = viewModel.natPortGuessCount.takeIf { it > 0 } ?: 75
+                viewModel.natPortGuessCount = (current + it * 5).coerceIn(1, 75)
+            },
+            onReset = { viewModel.natPortGuessCount = 0 },
+            focusRequester = fr(12), onFocus = fb(12)
+        )
+        TvStepperRow(
+            title = stringResource(R.string.nat_port_guess_socket_count),
+            value = if(viewModel.natPortGuessSocketCount == 0) stringResource(R.string.network_default_count, 250)
+                else viewModel.natPortGuessSocketCount.toString(),
+            summary = null,
+            onStep = {
+                val current = viewModel.natPortGuessSocketCount.takeIf { it > 0 } ?: 250
+                viewModel.natPortGuessSocketCount = (current + it * 25).coerceIn(1, 500)
+            },
+            onReset = { viewModel.natPortGuessSocketCount = 0 },
+            focusRequester = fr(13), onFocus = fb(13)
+        )
+    }
+    Spacer(Modifier.height(12.dp))
+    Text(stringResource(R.string.stream_network_settings), style = MaterialTheme.typography.titleMedium)
+    SettingsCard(SurfaceFrosted) {
+        TvStepperRow(
+            title = stringResource(R.string.reported_packet_loss_max),
+            value = stringResource(R.string.network_percent, viewModel.reportedPacketLossMaxPercent),
+            summary = stringResource(R.string.reported_packet_loss_max_summary),
+            onStep = { viewModel.reportedPacketLossMaxPercent = (viewModel.reportedPacketLossMaxPercent + it).coerceIn(0, 100) },
+            onReset = { viewModel.reportedPacketLossMaxPercent = 5 },
+            focusRequester = fr(14), onFocus = fb(14)
+        )
+        TvStepperRow(
+            title = stringResource(R.string.packet_loss_warning),
+            value = if(viewModel.packetLossWarningPercent == 0) stringResource(R.string.network_warning_off)
+                else stringResource(R.string.network_percent, viewModel.packetLossWarningPercent),
+            summary = stringResource(R.string.packet_loss_warning_summary),
+            onStep = { viewModel.packetLossWarningPercent = (viewModel.packetLossWarningPercent + it).coerceIn(0, 100) },
+            onReset = { viewModel.packetLossWarningPercent = 3 },
+            focusRequester = fr(15), onFocus = fb(15)
+        )
     }
 }

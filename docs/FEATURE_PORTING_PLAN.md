@@ -56,12 +56,10 @@ hold ≥8 repeats → ×5 step, OK toggles Auto; clamped 2000–50000)
 - **How**: replace cycle row with a +/- stepper row (D-pad friendly: left/right decrement/increment by 500 or 1000 kbps, long-press faster). Keep Auto as first stop.
 - **Effort**: S.
 
-### 1.3 Packet loss max (`packetLossReportedMax`) — **PORT**
+### 1.3 Packet loss max (`packetLossReportedMax`) — **DONE**
 - **What**: max packet loss % reported to console before console lowers bitrate
   (`settings.h:386`, fed to `ChiakiConnectInfo.packet_loss_max`, `streamsession.cpp:477`).
-- **Status**: absent; `ConnectInfo` in `Chiaki.kt` likely doesn't carry it — verify against `native/jni/chiaki-jni.c` connect-info parsing.
-- **How**: add field to Kotlin `ConnectInfo` + parse in `native/jni/chiaki-jni.c` `Java_..._sessionStart` connect-info extraction (this is a **native/jni change** — note in UPSTREAM_SYNC divergence list); Preferences key + SettingsScreen cycle row (e.g. 0/2/5/10 %).
-- **Effort**: S-M (touches our JNI copy).
+- **Status**: the Stream settings pass a 0–100% limit through JNI to congestion control. Defaults to 5%. The HUD uses measured loss.
 
 ### 1.4 IDR-on-FEC-failure (`iDROnFECFailureEnabled`) — **DONE**
 - **What**: request keyframe when FEC fails instead of waiting (`settings.h:302`, `streamsession.cpp:475, 2400-2412`; lib event `CHIAKI_EVENT_VIDEO_FEC_FAILURE` if present in `lib/include/chiaki/session.h`).
@@ -71,16 +69,14 @@ hold ≥8 repeats → ×5 step, OK toggles Auto; clamped 2000–50000)
   settings card; wired into all `StreamManager` connect paths.
 - **Effort**: S-M.
 
-### 1.5 Weak-WiFi warning — **MAYBE**
-- **What**: spinner warning when measured loss > `wifiDroppedNotif` (`StreamView.qml:301`).
-- **How**: HUD already polls `session.getStats()`; add a warning badge when lost-delta ratio exceeds threshold. No native work.
-- **Effort**: S. Do alongside 2.1.
+### 1.5 Packet loss warning — **DONE**
+- **Status**: the stream shows a nonmodal warning after three consecutive samples at or above the threshold (3% by default, 0 disables it). Works on wired and wireless connections.
 
 ### 1.6 Audio/video disabled modes — **SKIP**
 - Debug oddity (`settings.h:241`), not a real TV feature.
 
-### 1.7 Port guessing for remote play (`portGuessingEnabled/Count/SocketCount`) — **TODO**
-- PSN remote play (section 4) landed — port guessing is now relevant; fold into the remote-profiles work.
+### 1.7 Port guessing for remote play (`portGuessingEnabled/Count/SocketCount`) — **DONE**
+- The Internet profile includes forced NAT port guessing and controls for the number of ports and UDP sockets. Resetting either count uses the core default.
 
 ---
 

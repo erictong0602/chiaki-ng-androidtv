@@ -55,7 +55,7 @@ private const val HUD_STATS_POLL_MS = 1000L
 private const val NS_PER_S = 1_000_000_000.0
 private const val BITS_PER_BYTE = 8.0
 private const val BITS_PER_KBIT = 1000.0
-private const val PACKET_LOSS_PCT_SCALE = 10000.0
+internal const val PACKET_LOSS_PCT_SCALE = 10000.0
 private const val MICROS_PER_MS = 1000
 
 @Composable

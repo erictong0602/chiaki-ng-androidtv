@@ -121,7 +121,7 @@ class StreamSession(val connectInfo: ConnectInfo, val logManager: LogManager, va
 		session?.toggleMicrophone(muted)
 	}
 
-	fun getStats(): LongArray? = session?.getStats()
+	fun getStats(): LongArray? = if(stopped || disconnecting) null else session?.getStats()
 
 	@Volatile private var stopped = false
 	@Volatile private var remoteStarted = false

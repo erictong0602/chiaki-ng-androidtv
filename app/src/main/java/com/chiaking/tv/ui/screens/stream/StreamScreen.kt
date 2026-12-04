@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,11 +44,15 @@ import com.chiaking.tv.ui.components.PinTextField
 import com.chiaking.tv.ui.components.dialogs.PsAlertDialog
 import com.chiaking.tv.ui.theme.OnSurfaceMuted
 import com.chiaking.tv.ui.theme.PsBlueLight
+import com.chiaking.tv.ui.theme.SelectionShape
+import com.chiaking.tv.ui.theme.SurfaceFrosted
 import com.chiaking.tv.ui.theme.VideoBlack
 import kotlinx.coroutines.delay
 
 private const val RECONNECT_RESUME_DELAY_MS = 1500L
 private const val FIRST_FRAME_POLL_MS = 100L
+private const val PACKET_LOSS_WARNING_POLL_MS = 1_000L
+private const val PACKET_LOSS_WARNING_SAMPLES = 3
 
 @Composable
 internal fun StreamScreen(
@@ -69,6 +75,8 @@ internal fun StreamScreen(
 	var quitDialog by remember { mutableStateOf<StreamStateQuit?>(null) }
 	var createError by remember { mutableStateOf<StreamStateCreateError?>(null) }
 	var firstFrameSeen by remember(session) { mutableStateOf(false) }
+	var highPacketLoss by remember(session) { mutableStateOf<Double?>(null) }
+	val packetLossWarningPercent = preferences.packetLossWarningPercent
 
 	val closeAction: () -> Unit = {
 		when(preferences.disconnectAction)
@@ -123,6 +131,29 @@ internal fun StreamScreen(
 	}
 
 	var displayMode by remember { mutableStateOf(preferences.displayMode) }
+
+	LaunchedEffect(session, state, firstFrameSeen, displayRestricted, packetLossWarningPercent) {
+		highPacketLoss = null
+		if(state !is StreamStateConnected || !firstFrameSeen || displayRestricted || packetLossWarningPercent == 0)
+			return@LaunchedEffect
+		var consecutive = 0
+		while(!session.disconnecting)
+		{
+			val loss = session.getStats()?.getOrNull(3)?.div(PACKET_LOSS_PCT_SCALE)
+			if(loss != null && loss >= packetLossWarningPercent)
+			{
+				consecutive = (consecutive + 1).coerceAtMost(PACKET_LOSS_WARNING_SAMPLES)
+				if(consecutive == PACKET_LOSS_WARNING_SAMPLES)
+					highPacketLoss = loss
+			}
+			else
+			{
+				consecutive = 0
+				highPacketLoss = null
+			}
+			delay(PACKET_LOSS_WARNING_POLL_MS)
+		}
+	}
 
 	Box(modifier = Modifier.fillMaxSize().background(VideoBlack)) {
 		BoxWithConstraints(modifier = Modifier.fillMaxSize().clipToBounds()) {
@@ -182,6 +213,14 @@ internal fun StreamScreen(
 			onClose = closeAction,
 			modifier = Modifier.align(Alignment.BottomCenter)
 		)
+		highPacketLoss?.takeIf { coopChoice == null && !displayRestricted }?.let { loss ->
+			Text(
+				stringResource(R.string.stream_high_packet_loss, loss),
+				modifier = Modifier.align(Alignment.TopCenter).padding(16.dp)
+					.background(SurfaceFrosted, SelectionShape).padding(horizontal = 16.dp, vertical = 8.dp),
+				style = MaterialTheme.typography.labelLarge
+			)
+		}
 		coopChoice?.let { CoopAccountPicker(it, controller) }
 	}
 

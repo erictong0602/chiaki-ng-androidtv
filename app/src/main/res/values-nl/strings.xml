@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="nat_port_guess_count">Aantal NAT-poortpogingen</string>
+	<string name="nat_port_guess_socket_count">Sockets voor NAT-poortpogingen</string>
+	<string name="network_default_count">Standaard (%1$d)</string>
+	<string name="network_percent">%1$d%%</string>
+	<string name="stream_network_settings">Netwerk</string>
+	<string name="reported_packet_loss_max">Limiet gemeld pakketverlies</string>
+	<string name="reported_packet_loss_max_summary">Begrenst het gemelde verlies voor bitratebeheer. De HUD toont het gemeten verlies.</string>
+	<string name="packet_loss_warning">Waarschuwing voor pakketverlies</string>
+	<string name="packet_loss_warning_summary">Toont een waarschuwing bij herhaald hoog pakketverlies. Stel in op 0 om uit te schakelen.</string>
+	<string name="network_warning_off">Uit</string>
+	<string name="stream_high_packet_loss">Onstabiele verbinding · %1$.1f%% pakketverlies</string>
 	<string name="local_stream_profile">Lokale verbinding</string>
 	<string name="internet_stream_profile">Internetverbinding via PSN</string>
 	<string name="force_nat_port_guessing">NAT-poortvoorspelling forceren</string>

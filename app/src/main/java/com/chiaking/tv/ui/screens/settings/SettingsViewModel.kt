@@ -140,6 +140,12 @@ internal class SettingsViewModel(context: Context, database: AppDatabase, privat
     var internetBitrate by preferenceState({ preferences.internetBitrate }, { preferences.internetBitrate = it })
     val internetBitrateAuto get() = preferences.internetBitrateAuto
     var forceNatPortGuessing by preferenceState({ preferences.forceNatPortGuessing }, { preferences.forceNatPortGuessing = it })
+    var natPortGuessCount by preferenceState({ preferences.natPortGuessCount }, { preferences.natPortGuessCount = it })
+    var natPortGuessSocketCount by preferenceState({ preferences.natPortGuessSocketCount }, { preferences.natPortGuessSocketCount = it })
+    var reportedPacketLossMaxPercent by preferenceState(
+        { preferences.reportedPacketLossMaxPercent }, { preferences.reportedPacketLossMaxPercent = it })
+    var packetLossWarningPercent by preferenceState(
+        { preferences.packetLossWarningPercent }, { preferences.packetLossWarningPercent = it })
     var discovery by preferenceState({ preferences.discoveryEnabled }, { preferences.discoveryEnabled = it })
     var rumble by preferenceState({ preferences.rumbleEnabled }, { preferences.rumbleEnabled = it })
     var motion by preferenceState({ preferences.motionEnabled }, { preferences.motionEnabled = it })

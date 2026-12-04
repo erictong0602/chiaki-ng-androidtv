@@ -73,7 +73,8 @@ data class ConnectInfo(
 	val psnAccountId: ByteArray? = null,
 	val holepunchSessionPtr: Long = 0L,
 	val autoRegist: Boolean = false,
-	val enableIDROnFECFailure: Boolean = false
+	val enableIDROnFECFailure: Boolean = false,
+	val reportedPacketLossMaxPercent: Int = 5
 ): Parcelable
 
 private class ChiakiNative
@@ -122,7 +123,8 @@ private class ChiakiNative
 		@JvmStatic external fun registFree(ptr: Long)
 		@JvmStatic external fun holepunchGenerateClientDeviceUid(): String
 		@JvmStatic external fun holepunchListDevices(result: CreateResult, token: String, ps5: Boolean): Array<HolepunchDevice>?
-		@JvmStatic external fun holepunchSessionCreate(result: CreateResult, token: String, duid: String, ps5: Boolean, forcePortGuessing: Boolean)
+		@JvmStatic external fun holepunchSessionCreate(result: CreateResult, token: String, duid: String, ps5: Boolean,
+			forcePortGuessing: Boolean, portGuessCount: Int, portGuessSocketCount: Int)
 		@JvmStatic external fun holepunchCancel(ptr: Long, stopThread: Boolean)
 		@JvmStatic external fun holepunchFini(ptr: Long)
 	}
@@ -156,10 +158,11 @@ object Holepunch
 	 * Blocking — call from a background thread. On success the returned ptr is owned by the
 	 * [Session] created with a matching ConnectInfo; on failure it is already released.
 	 */
-	fun createSession(token: String, duid: String, ps5: Boolean, forcePortGuessing: Boolean): SessionCreateResult
+	fun createSession(token: String, duid: String, ps5: Boolean, forcePortGuessing: Boolean,
+		portGuessCount: Int, portGuessSocketCount: Int): SessionCreateResult
 	{
 		val result = ChiakiNative.CreateResult(0, 0)
-		ChiakiNative.holepunchSessionCreate(result, token, duid, ps5, forcePortGuessing)
+		ChiakiNative.holepunchSessionCreate(result, token, duid, ps5, forcePortGuessing, portGuessCount, portGuessSocketCount)
 		return SessionCreateResult(ErrorCode(result.errorCode), result.ptr)
 	}
 
@@ -534,8 +537,11 @@ class Session(connectInfo: ConnectInfo, logFile: String?, logVerbose: Boolean)
 		ChiakiNative.sessionSetMicPitch(nativePtr, enabled, factor)
 	}
 
-	fun getStats(): LongArray
+	@Synchronized
+	fun getStats(): LongArray?
 	{
+		if(nativePtr == 0L)
+			return null
 		val out = LongArray(5)
 		ChiakiNative.sessionGetStats(nativePtr, out)
 		return out

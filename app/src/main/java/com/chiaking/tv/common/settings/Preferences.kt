@@ -436,4 +436,17 @@ class Preferences(context: Context)
 	var forceNatPortGuessing
 		get() = sharedPreferences.getBoolean("force_nat_port_guessing", false)
 		set(value) { sharedPreferences.edit().putBoolean("force_nat_port_guessing", value).apply() }
+
+	var natPortGuessCount
+		get() = sharedPreferences.getInt("nat_port_guess_count", 0).coerceIn(0, 75)
+		set(value) { sharedPreferences.edit().putInt("nat_port_guess_count", value.coerceIn(0, 75)).apply() }
+	var natPortGuessSocketCount
+		get() = sharedPreferences.getInt("nat_port_guess_socket_count", 0).coerceIn(0, 500)
+		set(value) { sharedPreferences.edit().putInt("nat_port_guess_socket_count", value.coerceIn(0, 500)).apply() }
+	var reportedPacketLossMaxPercent
+		get() = sharedPreferences.getInt("reported_packet_loss_max_percent", 5).coerceIn(0, 100)
+		set(value) { sharedPreferences.edit().putInt("reported_packet_loss_max_percent", value.coerceIn(0, 100)).apply() }
+	var packetLossWarningPercent
+		get() = sharedPreferences.getInt("packet_loss_warning_percent", 3).coerceIn(0, 100)
+		set(value) { sharedPreferences.edit().putInt("packet_loss_warning_percent", value.coerceIn(0, 100)).apply() }
 }

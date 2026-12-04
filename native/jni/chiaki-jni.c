@@ -376,6 +376,9 @@ JNIEXPORT void JNICALL JNI_FCN(sessionCreate)(JNIEnv *env, jobject obj, jobject 
 
 	connect_info.auto_regist = E->GetBooleanField(env, connect_info_obj, E->GetFieldID(env, connect_info_class, "autoRegist", "Z"));
 	connect_info.enable_idr_on_fec_failure = E->GetBooleanField(env, connect_info_obj, E->GetFieldID(env, connect_info_class, "enableIDROnFECFailure", "Z"));
+	jint packet_loss_max = E->GetIntField(env, connect_info_obj,
+		E->GetFieldID(env, connect_info_class, "reportedPacketLossMaxPercent", "I"));
+	connect_info.packet_loss_max = packet_loss_max >= 0 && packet_loss_max <= 100 ? packet_loss_max / 100.0 : 0.05;
 	connect_info.holepunch_session = (ChiakiHolepunchSession)E->GetLongField(env, connect_info_obj, E->GetFieldID(env, connect_info_class, "holepunchSessionPtr", "J"));
 	if(connect_info.holepunch_session)
 	{
@@ -1217,7 +1220,7 @@ beach:
 	return r;
 }
 
-JNIEXPORT void JNICALL JNI_FCN(holepunchSessionCreate)(JNIEnv *env, jobject obj, jobject result, jstring token_java, jstring duid_java, jboolean ps5, jboolean force_port_guessing)
+JNIEXPORT void JNICALL JNI_FCN(holepunchSessionCreate)(JNIEnv *env, jobject obj, jobject result, jstring token_java, jstring duid_java, jboolean ps5, jboolean force_port_guessing, jint port_guess_count, jint port_guess_socket_count)
 {
 	jclass result_class = E->GetObjectClass(env, result);
 	ChiakiErrorCode err = CHIAKI_ERR_SUCCESS;
@@ -1252,6 +1255,10 @@ JNIEXPORT void JNICALL JNI_FCN(holepunchSessionCreate)(JNIEnv *env, jobject obj,
 	ChiakiHolepunchConsoleType console_type = ps5 ? CHIAKI_HOLEPUNCH_CONSOLE_TYPE_PS5 : CHIAKI_HOLEPUNCH_CONSOLE_TYPE_PS4;
 	if(force_port_guessing)
 		chiaki_holepunch_session_force_port_guessing(session, true);
+	if(port_guess_count > 0 && port_guess_count <= 75)
+		chiaki_holepunch_session_set_port_guessing_ports(session, port_guess_count);
+	if(port_guess_socket_count > 0 && port_guess_socket_count <= 500)
+		chiaki_holepunch_session_set_port_guessing_socks(session, port_guess_socket_count);
 	err = chiaki_holepunch_upnp_discover(session);
 	if(err != CHIAKI_ERR_SUCCESS)
 	{

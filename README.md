@@ -20,6 +20,9 @@ Current version: **1.28.0-tv** (Android version code **37**).
   console type (PS5/PS4) prefilled
 - **Remote Play** — H.264 / H.265 / H.265 HDR, up to 1080p60, auto or manual bitrate (2000–50000 kbps),
   display modes Fit / Zoom / Stretch (*Settings → Stream → Display Mode*, also live on the HUD)
+- **Network tuning** — separate local and PSN quality settings, adjustable NAT port and socket counts
+  for PSN, a sustained packet loss warning, and a limit on the loss reported to the console for bitrate control.
+  The HUD reports measured loss.
 - **Fast artifact recovery** — when a frame can't be repaired from redundant packets, the console
   is immediately asked for a fresh keyframe instead of waiting for the next one
   (*Settings → Stream → Request Keyframe on Frame Loss*, on by default)

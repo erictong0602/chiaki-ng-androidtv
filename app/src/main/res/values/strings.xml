@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="nat_port_guess_count">NAT port guesses</string>
+	<string name="nat_port_guess_socket_count">NAT guessing sockets</string>
+	<string name="network_default_count">Default (%1$d)</string>
+	<string name="network_percent">%1$d%%</string>
+	<string name="stream_network_settings">Network</string>
+	<string name="reported_packet_loss_max">Reported packet loss limit</string>
+	<string name="reported_packet_loss_max_summary">Caps the loss reported to the console for bitrate control. The HUD still shows measured loss.</string>
+	<string name="packet_loss_warning">Packet loss warning</string>
+	<string name="packet_loss_warning_summary">Show a warning after repeated high packet loss. Set to 0 to turn it off.</string>
+	<string name="network_warning_off">Off</string>
+	<string name="stream_high_packet_loss">Unstable connection · %1$.1f%% packet loss</string>
 	<string name="local_stream_profile">Local connection</string>
 	<string name="internet_stream_profile">Internet connection via PSN</string>
 	<string name="force_nat_port_guessing">Force NAT port guessing</string>

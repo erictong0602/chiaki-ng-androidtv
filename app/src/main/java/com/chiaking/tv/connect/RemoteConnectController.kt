@@ -118,7 +118,7 @@ class RemoteConnectController(
 				}
 				connectingText = context.getString(R.string.remote_creating_session, deviceName)
 				val result = withContext(Dispatchers.IO) {
-					Holepunch.createSession(token, device.duid, device.isPS5).also {
+					Holepunch.createSession(token, device.duid, device.isPS5, preferences.forceNatPortGuessing).also {
 						// Keep ownership even if cancellation discards the dispatcher result.
 						holepunchPtr = it.ptr
 					}

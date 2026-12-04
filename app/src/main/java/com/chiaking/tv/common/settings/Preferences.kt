@@ -96,7 +96,8 @@ class Preferences(context: Context)
 		MIC("mic", R.string.microphone),
 		PITCH("pitch", R.string.mic_pitch),
 		CPU("cpu", R.string.cpu),
-		CLOSE("close", R.string.hud_close)
+		CLOSE("close", R.string.hud_close),
+		CONSOLE_HOME("console_home", R.string.stream_go_home)
 	}
 
 	data class HudItemEntry(val kind: HudItemKind, val enabled: Boolean)
@@ -411,4 +412,28 @@ class Preferences(context: Context)
 		else
 			it.copy(bitrate = bitrate)
 	}
+
+	var internetResolution
+		get() = Resolution.entries.firstOrNull { it.value == sharedPreferences.getString("internet_resolution", null) }
+			?: Resolution.RES_720P
+		set(value) { sharedPreferences.edit().putString("internet_resolution", value.value).apply() }
+	var internetFps
+		get() = FPS.entries.firstOrNull { it.value == sharedPreferences.getString("internet_fps", null) } ?: FPS.FPS_30
+		set(value) { sharedPreferences.edit().putString("internet_fps", value.value).apply() }
+	var internetCodec
+		get() = Codec.entries.firstOrNull { it.value == sharedPreferences.getString("internet_codec", null) }
+			?: Codec.CODEC_H264
+		set(value) { sharedPreferences.edit().putString("internet_codec", value.value).apply() }
+	var internetBitrate
+		get() = sharedPreferences.getInt("internet_bitrate", 0).takeIf { it != 0 }?.let(::validateBitrate)
+		set(value) { sharedPreferences.edit().putInt("internet_bitrate", value?.let(::validateBitrate) ?: 0).apply() }
+	private val internetPreset get() = ConnectVideoProfile.preset(internetResolution.preset, internetFps.preset, internetCodec.codec)
+	val internetBitrateAuto get() = internetPreset.bitrate
+	val internetVideoProfile get() = internetPreset.let { profile ->
+		internetBitrate?.let { profile.copy(bitrate = it) } ?: profile
+	}
+
+	var forceNatPortGuessing
+		get() = sharedPreferences.getBoolean("force_nat_port_guessing", false)
+		set(value) { sharedPreferences.edit().putBoolean("force_nat_port_guessing", value).apply() }
 }

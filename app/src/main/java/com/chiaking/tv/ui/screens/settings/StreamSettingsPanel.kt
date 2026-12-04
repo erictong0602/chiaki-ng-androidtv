@@ -3,13 +3,16 @@ package com.chiaking.tv.ui.screens.settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.chiaking.tv.R
 import com.chiaking.tv.common.settings.Preferences
 import com.chiaking.tv.ui.components.settings.*
 import com.chiaking.tv.ui.theme.*
 @Composable
 internal fun SettingsPanelScope.StreamSettingsPanel() {
+    Text(stringResource(R.string.local_stream_profile), style = MaterialTheme.typography.titleMedium)
     SettingsCard(SurfaceFrosted) {
         TvCycleRow(
             title = stringResource(R.string.resolution),
@@ -65,6 +68,48 @@ internal fun SettingsPanelScope.StreamSettingsPanel() {
             viewModel.idrOnFec,
             { viewModel.idrOnFec = it },
             focusRequester = fr(6), onFocus = fb(6)
+        )
+    }
+    Spacer(Modifier.height(12.dp))
+    Text(stringResource(R.string.internet_stream_profile), style = MaterialTheme.typography.titleMedium)
+    SettingsCard(SurfaceFrosted) {
+        TvCycleRow(
+            title = stringResource(R.string.resolution),
+            value = viewModel.internetResolution.title,
+            onNext = { viewModel.internetResolution = Preferences.Resolution.entries.let { it[(viewModel.internetResolution.ordinal + 1) % it.size] } },
+            focusRequester = fr(7), onFocus = fb(7)
+        )
+        TvCycleRow(
+            title = stringResource(R.string.frames_per_second),
+            value = viewModel.internetFps.title,
+            onNext = { viewModel.internetFps = Preferences.FPS.entries.let { it[(viewModel.internetFps.ordinal + 1) % it.size] } },
+            focusRequester = fr(8), onFocus = fb(8)
+        )
+        TvCycleRow(
+            title = stringResource(R.string.video_codec),
+            value = viewModel.internetCodec.title,
+            onNext = { viewModel.internetCodec = Preferences.Codec.entries.let { it[(viewModel.internetCodec.ordinal + 1) % it.size] } },
+            focusRequester = fr(9), onFocus = fb(9)
+        )
+        TvStepperRow(
+            title = stringResource(R.string.bitrate),
+            value = viewModel.internetBitrate?.let { stringResource(R.string.bitrate_kbps, it) }
+                ?: stringResource(R.string.bitrate_auto, viewModel.internetBitrateAuto),
+            summary = stringResource(R.string.bitrate_summary),
+            onStep = { steps ->
+                viewModel.internetBitrate = ((viewModel.internetBitrate ?: viewModel.internetBitrateAuto) +
+                    steps * Preferences.BITRATE_STEP_KBPS)
+                    .coerceIn(Preferences.BITRATE_MIN_KBPS, Preferences.BITRATE_MAX_KBPS)
+            },
+            onReset = { viewModel.internetBitrate = null },
+            focusRequester = fr(10), onFocus = fb(10)
+        )
+        TvSwitchRow(
+            stringResource(R.string.force_nat_port_guessing),
+            stringResource(R.string.force_nat_port_guessing_summary),
+            viewModel.forceNatPortGuessing,
+            { viewModel.forceNatPortGuessing = it },
+            focusRequester = fr(11), onFocus = fb(11)
         )
     }
 }

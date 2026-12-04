@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="local_stream_profile">Local connection</string>
+	<string name="internet_stream_profile">Internet connection via PSN</string>
+	<string name="force_nat_port_guessing">Force NAT port guessing</string>
+	<string name="force_nat_port_guessing_summary">Try more ports when a PSN connection fails on networks such as mobile hotspots</string>
+	<string name="stream_display_restricted">PS5 screen unavailable</string>
+	<string name="stream_display_restricted_summary">The PS5 is displaying content that Remote Play cannot show. Try returning to the PS5 home screen.</string>
+	<string name="stream_go_home">Go to PS5 Home</string>
+	<string name="stream_go_home_failed">Could not send the Home command. Return to Home on the PS5 or disconnect.</string>
 	<string name="app_name">Chiaki TV</string>
 
 	<!-- Common -->

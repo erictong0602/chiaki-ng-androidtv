@@ -100,6 +100,7 @@ private class ChiakiNative
 		@JvmStatic external fun sessionSetAudioBuffer(ptr: Long, bufferMs: Int)
 		@JvmStatic external fun sessionRestartAudio(ptr: Long)
 		@JvmStatic external fun sessionGotoBed(ptr: Long): Int
+		@JvmStatic external fun sessionGoHome(ptr: Long): Int
 		@JvmStatic external fun sessionRequestIDR(ptr: Long): Int
 		@JvmStatic external fun sessionStartMic(ptr: Long, muted: Boolean, complexity: Int, bandwidth: Int): Int
 		@JvmStatic external fun sessionFeedMicFrame(ptr: Long, pcm: ShortArray)
@@ -121,7 +122,7 @@ private class ChiakiNative
 		@JvmStatic external fun registFree(ptr: Long)
 		@JvmStatic external fun holepunchGenerateClientDeviceUid(): String
 		@JvmStatic external fun holepunchListDevices(result: CreateResult, token: String, ps5: Boolean): Array<HolepunchDevice>?
-		@JvmStatic external fun holepunchSessionCreate(result: CreateResult, token: String, duid: String, ps5: Boolean)
+		@JvmStatic external fun holepunchSessionCreate(result: CreateResult, token: String, duid: String, ps5: Boolean, forcePortGuessing: Boolean)
 		@JvmStatic external fun holepunchCancel(ptr: Long, stopThread: Boolean)
 		@JvmStatic external fun holepunchFini(ptr: Long)
 	}
@@ -155,10 +156,10 @@ object Holepunch
 	 * Blocking — call from a background thread. On success the returned ptr is owned by the
 	 * [Session] created with a matching ConnectInfo; on failure it is already released.
 	 */
-	fun createSession(token: String, duid: String, ps5: Boolean): SessionCreateResult
+	fun createSession(token: String, duid: String, ps5: Boolean, forcePortGuessing: Boolean): SessionCreateResult
 	{
 		val result = ChiakiNative.CreateResult(0, 0)
-		ChiakiNative.holepunchSessionCreate(result, token, duid, ps5)
+		ChiakiNative.holepunchSessionCreate(result, token, duid, ps5, forcePortGuessing)
 		return SessionCreateResult(ErrorCode(result.errorCode), result.ptr)
 	}
 
@@ -385,6 +386,7 @@ data class QuitEvent(val reason: QuitReason, val reasonString: String?): Event()
 data class DataHolepunchEvent(val finished: Boolean): Event()
 data class AutoRegistEvent(val host: RegistHost): Event()
 data class VideoFecFailureEvent(val idrRequestSent: Boolean): Event()
+data class DisplayRestrictedEvent(val restricted: Boolean): Event()
 
 class CreateError(val errorCode: ErrorCode): Exception("Failed to create a native object: $errorCode")
 
@@ -461,6 +463,11 @@ class Session(connectInfo: ConnectInfo, logFile: String?, logVerbose: Boolean)
 		event(VideoFecFailureEvent(idrRequestSent))
 	}
 
+	private fun eventDisplayRestricted(restricted: Boolean)
+	{
+		event(DisplayRestrictedEvent(restricted))
+	}
+
 	private fun eventRegist(host: RegistHost)
 	{
 		event(AutoRegistEvent(host))
@@ -495,6 +502,8 @@ class Session(connectInfo: ConnectInfo, logFile: String?, logVerbose: Boolean)
 	{
 		return ChiakiNative.sessionGotoBed(nativePtr)
 	}
+
+	fun goHome(): Boolean = nativePtr != 0L && ChiakiNative.sessionGoHome(nativePtr) == 0
 
 	fun requestIDR(): Int
 	{

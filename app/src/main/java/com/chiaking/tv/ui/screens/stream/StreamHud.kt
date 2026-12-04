@@ -286,6 +286,12 @@ fun StreamHud(
                             onClick = onClose,
                             icon = Icons.Default.Close
                         )
+                        Preferences.HudItemKind.CONSOLE_HOME -> chip(
+                            i, stringResource(R.string.stream_go_home), "", "",
+                            onClick = {
+                                if(session.goHome()) session.hideHud()
+                            }
+                        )
                     }
                 }
             }

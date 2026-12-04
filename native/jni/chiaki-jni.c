@@ -203,6 +203,7 @@ typedef struct android_chiaki_session_t
 	jmethodID java_session_event_data_holepunch_meth;
 	jmethodID java_session_event_regist_meth;
 	jmethodID java_session_event_video_fec_failure_meth;
+	jmethodID java_session_event_display_restricted_meth;
 	jfieldID java_controller_state_buttons;
 	jfieldID java_controller_state_l2_state;
 	jfieldID java_controller_state_r2_state;
@@ -235,6 +236,15 @@ typedef struct android_chiaki_session_t
 	ChiakiMicPitch *mic_pitch;
 #endif
 } AndroidChiakiSession;
+
+static void android_chiaki_display_restricted_cb(void *user, bool restricted)
+{
+	AndroidChiakiSession *session = user;
+	JNIEnv *env = attach_thread_jni();
+	if(env)
+		E->CallVoidMethod(env, session->java_session,
+			session->java_session_event_display_restricted_meth, (jboolean)restricted);
+}
 
 static void android_chiaki_event_cb(ChiakiEvent *event, void *user)
 {
@@ -444,6 +454,7 @@ JNIEXPORT void JNICALL JNI_FCN(sessionCreate)(JNIEnv *env, jobject obj, jobject 
 	session->java_session_event_data_holepunch_meth = E->GetMethodID(env, session->java_session_class, "eventDataHolepunch", "(Z)V");
 	session->java_session_event_regist_meth = E->GetMethodID(env, session->java_session_class, "eventRegist", "(L"BASE_PACKAGE"/RegistHost;)V");
 	session->java_session_event_video_fec_failure_meth = E->GetMethodID(env, session->java_session_class, "eventVideoFecFailure", "(Z)V");
+	session->java_session_event_display_restricted_meth = E->GetMethodID(env, session->java_session_class, "eventDisplayRestricted", "(Z)V");
 
 	jclass controller_state_class = E->FindClass(env, BASE_PACKAGE"/ControllerState");
 	session->java_controller_state_buttons = E->GetFieldID(env, controller_state_class, "buttons", "I");
@@ -471,6 +482,8 @@ JNIEXPORT void JNICALL JNI_FCN(sessionCreate)(JNIEnv *env, jobject obj, jobject 
 	session->java_controller_touch_id = E->GetFieldID(env, controller_touch_class, "id", "B");
 
 	chiaki_session_set_event_cb(&session->session, android_chiaki_event_cb, session);
+	ChiakiCtrlDisplaySink display_sink = { .user = session, .cantdisplay_cb = android_chiaki_display_restricted_cb };
+	chiaki_session_ctrl_set_display_sink(&session->session, &display_sink);
 	chiaki_session_set_video_sample_cb(&session->session, android_chiaki_video_decoder_video_sample, &session->video_decoder);
 	session->video_decoder.session = &session->session;
 
@@ -570,6 +583,12 @@ JNIEXPORT jint JNICALL JNI_FCN(sessionGotoBed)(JNIEnv *env, jobject obj, jlong p
 {
 	AndroidChiakiSession *session = (AndroidChiakiSession *)ptr;
 	return chiaki_session_goto_bed(&session->session);
+}
+
+JNIEXPORT jint JNICALL JNI_FCN(sessionGoHome)(JNIEnv *env, jobject obj, jlong ptr)
+{
+	AndroidChiakiSession *session = (AndroidChiakiSession *)ptr;
+	return chiaki_session_go_home(&session->session);
 }
 
 JNIEXPORT jint JNICALL JNI_FCN(sessionRequestIDR)(JNIEnv *env, jobject obj, jlong ptr)
@@ -1198,7 +1217,7 @@ beach:
 	return r;
 }
 
-JNIEXPORT void JNICALL JNI_FCN(holepunchSessionCreate)(JNIEnv *env, jobject obj, jobject result, jstring token_java, jstring duid_java, jboolean ps5)
+JNIEXPORT void JNICALL JNI_FCN(holepunchSessionCreate)(JNIEnv *env, jobject obj, jobject result, jstring token_java, jstring duid_java, jboolean ps5, jboolean force_port_guessing)
 {
 	jclass result_class = E->GetObjectClass(env, result);
 	ChiakiErrorCode err = CHIAKI_ERR_SUCCESS;
@@ -1231,6 +1250,8 @@ JNIEXPORT void JNICALL JNI_FCN(holepunchSessionCreate)(JNIEnv *env, jobject obj,
 	E->ReleaseStringUTFChars(env, duid_java, duid_str);
 
 	ChiakiHolepunchConsoleType console_type = ps5 ? CHIAKI_HOLEPUNCH_CONSOLE_TYPE_PS5 : CHIAKI_HOLEPUNCH_CONSOLE_TYPE_PS4;
+	if(force_port_guessing)
+		chiaki_holepunch_session_force_port_guessing(session, true);
 	err = chiaki_holepunch_upnp_discover(session);
 	if(err != CHIAKI_ERR_SUCCESS)
 	{

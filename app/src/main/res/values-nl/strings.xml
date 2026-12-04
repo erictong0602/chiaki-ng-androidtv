@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="local_stream_profile">Lokale verbinding</string>
+	<string name="internet_stream_profile">Internetverbinding via PSN</string>
+	<string name="force_nat_port_guessing">NAT-poortvoorspelling forceren</string>
+	<string name="force_nat_port_guessing_summary">Probeer meer poorten als een PSN-verbinding mislukt op netwerken zoals mobiele hotspots</string>
+	<string name="stream_display_restricted">PS5-scherm niet beschikbaar</string>
+	<string name="stream_display_restricted_summary">De PS5 toont inhoud die Remote Play niet kan weergeven. Ga terug naar het PS5-startscherm.</string>
+	<string name="stream_go_home">Naar PS5-startscherm</string>
+	<string name="stream_go_home_failed">De opdracht kon niet worden verzonden. Ga op de PS5 naar het startscherm of verbreek de verbinding.</string>
 	<string name="app_name">Chiaki TV</string>
 
 	<!-- Common -->

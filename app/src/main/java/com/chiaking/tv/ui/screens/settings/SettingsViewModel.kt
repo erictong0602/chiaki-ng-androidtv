@@ -134,6 +134,12 @@ internal class SettingsViewModel(context: Context, database: AppDatabase, privat
     var fps by preferenceState({ preferences.fps }, { preferences.fps = it })
     var codec by preferenceState({ preferences.codec }, { preferences.codec = it })
     var bitrate by preferenceState({ preferences.bitrate }, { preferences.bitrate = it })
+    var internetResolution by preferenceState({ preferences.internetResolution }, { preferences.internetResolution = it })
+    var internetFps by preferenceState({ preferences.internetFps }, { preferences.internetFps = it })
+    var internetCodec by preferenceState({ preferences.internetCodec }, { preferences.internetCodec = it })
+    var internetBitrate by preferenceState({ preferences.internetBitrate }, { preferences.internetBitrate = it })
+    val internetBitrateAuto get() = preferences.internetBitrateAuto
+    var forceNatPortGuessing by preferenceState({ preferences.forceNatPortGuessing }, { preferences.forceNatPortGuessing = it })
     var discovery by preferenceState({ preferences.discoveryEnabled }, { preferences.discoveryEnabled = it })
     var rumble by preferenceState({ preferences.rumbleEnabled }, { preferences.rumbleEnabled = it })
     var motion by preferenceState({ preferences.motionEnabled }, { preferences.motionEnabled = it })

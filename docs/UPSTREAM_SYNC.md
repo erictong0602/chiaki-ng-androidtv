@@ -19,6 +19,17 @@ owned socket. Borrowed sockets (`close_socket=false`) remain open. Moving cleanu
 back into the receive thread races active senders against closed descriptors and
 destroyed send-buffer mutexes.
 
+On the v1.10.1 baseline, initialize Takion's send-buffer activity mutex and mark
+the buffer active after a successful handshake. Keep buffer destruction in the
+owner's close path. The TV app still uses its slot-tagged history packets for
+co-op, with the upstream retry schedule for the latest packet (20, 50, 100 and
+200 ms). The desktop single-controller history format is not used by that sender.
+
+The Android JNI layer registers the control channel's optional display sink.
+Display restrictions are surfaced by the stream UI, with a Home action and a
+separate disconnect action. Preserve the null checks in the override so other
+callers can still omit that sink.
+
 After a local arm64 release build, run the native fault-injection regression on an
 authorized Android device:
 

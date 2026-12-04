@@ -111,7 +111,7 @@ object StreamManager
 			"",
 			ByteArray(16),
 			ByteArray(16),
-			preferences.videoProfile,
+			preferences.internetVideoProfile,
 			psnAccountId,
 			holepunchSessionPtr,
 			autoRegist,

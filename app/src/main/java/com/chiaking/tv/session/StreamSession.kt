@@ -40,6 +40,8 @@ class StreamSession(val connectInfo: ConnectInfo, val logManager: LogManager, va
 	val hudVisible: StateFlow<Boolean> get() = _hudVisible.asStateFlow()
 	private val _disconnectDialogVisible = MutableStateFlow(false)
 	val disconnectDialogVisible: StateFlow<Boolean> get() = _disconnectDialogVisible.asStateFlow()
+	private val _displayRestricted = MutableStateFlow(false)
+	val displayRestricted = _displayRestricted.asStateFlow()
 	private val _micMuted = MutableStateFlow(true)
 	val micMuted: StateFlow<Boolean> get() = _micMuted.asStateFlow()
 	private val _micActive = MutableStateFlow(false)
@@ -207,6 +209,7 @@ class StreamSession(val connectInfo: ConnectInfo, val logManager: LogManager, va
 		}
 		stopped = false
 		connected = false
+		_displayRestricted.value = false
 		retryCount = 0
 		startTime = SystemClock.elapsedRealtime()
 		try
@@ -247,6 +250,7 @@ class StreamSession(val connectInfo: ConnectInfo, val logManager: LogManager, va
 			return
 		when(event)
 		{
+			is DisplayRestrictedEvent -> _displayRestricted.value = event.restricted
 			is ConnectedEvent ->
 			{
 				connected = true
@@ -346,6 +350,8 @@ class StreamSession(val connectInfo: ConnectInfo, val logManager: LogManager, va
 	{
 		session?.gotoBed()
 	}
+
+	fun goHome(): Boolean = _state.value is StreamStateConnected && session?.goHome() == true
 
 	/** Marks the session as disconnecting and switches to the disconnecting state. */
 	fun markDisconnecting()

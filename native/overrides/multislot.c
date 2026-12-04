@@ -13,6 +13,8 @@
 #define HISTORY_COUNT 40
 #define HISTORY_RETAIN 20
 #define FEEDBACK_MS 200
+static const uint64_t history_retry_ms[] = { 20, 50, 100, 200 };
+#define HISTORY_RETRY_COUNT (sizeof(history_retry_ms) / sizeof(history_retry_ms[0]))
 #ifndef CHIAKI_COOP_JOIN_TIMEOUT_MS
 #define CHIAKI_COOP_JOIN_TIMEOUT_MS 30000
 #endif
@@ -41,6 +43,7 @@ typedef struct Sender {
     uint8_t last_history[CHIAKI_FEEDBACK_HISTORY_PACKET_BUF_SIZE];
     size_t last_history_size;
     uint64_t last_history_ms, join_deadline;
+    size_t history_retries;
     uint8_t pending_slot;
 } Sender;
 
@@ -176,7 +179,15 @@ static void *sender_thread(void *user)
     Sender *s = user;
     chiaki_mutex_lock(&s->mutex);
     while(!s->stopping) {
-        if(!pending(s)) chiaki_cond_timedwait_pred(&s->cond, &s->mutex, FEEDBACK_MS, pending, s);
+        if(!pending(s)) {
+            uint64_t timeout = FEEDBACK_MS;
+            if(s->last_history_size && s->history_retries < HISTORY_RETRY_COUNT) {
+                uint64_t due = s->last_history_ms + history_retry_ms[s->history_retries];
+                uint64_t now = chiaki_time_now_monotonic_ms();
+                timeout = due > now ? due - now : 0;
+            }
+            if(timeout) chiaki_cond_timedwait_pred(&s->cond, &s->mutex, timeout, pending, s);
+        }
         if(s->stopping) break;
         uint64_t now = chiaki_time_now_monotonic_ms();
         if(s->pending_slot && now >= s->join_deadline) {
@@ -201,10 +212,11 @@ static void *sender_thread(void *user)
             slot->last_state_ms = now;
         }
         // Repeat recent releases while idle as well: UDP loss must not leave a held button.
-        if(!s->count && s->last_history_size && now - s->last_history_ms >= FEEDBACK_MS) {
+        if(!s->count && s->last_history_size && s->history_retries < HISTORY_RETRY_COUNT &&
+            now - s->last_history_ms >= history_retry_ms[s->history_retries]) {
             // A retransmission keeps its sequence: old presses must not look like new events.
             chiaki_takion_send_feedback_history_slot(s->takion, (ChiakiSeqNum16)(s->history_seq - 1), s->last_history, s->last_history_size, 0);
-            s->last_history_ms = now;
+            s->history_retries++;
         }
         if(s->count) {
             size_t index = s->begin;
@@ -214,6 +226,7 @@ static void *sender_thread(void *user)
             s->begin = (s->begin + 1) % CHIAKI_FEEDBACK_HISTORY_PACKET_QUEUE_SIZE;
             s->count--;
             s->last_history_ms = now;
+            s->history_retries = 0;
         }
     }
     chiaki_mutex_unlock(&s->mutex);

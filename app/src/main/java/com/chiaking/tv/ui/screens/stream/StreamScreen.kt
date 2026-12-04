@@ -63,6 +63,8 @@ internal fun StreamScreen(
 	val coopChoice by controller.choice.collectAsState()
 	LaunchedEffect(coopChoice?.id) { if(coopChoice != null) session.hideHud() }
 	val disconnectDialogVisible by session.disconnectDialogVisible.collectAsState()
+	val displayRestricted by session.displayRestricted.collectAsState()
+	var goHomeFailed by remember(displayRestricted) { mutableStateOf(false) }
 	var pinDialog by remember { mutableStateOf<StreamStateLoginPinRequest?>(null) }
 	var quitDialog by remember { mutableStateOf<StreamStateQuit?>(null) }
 	var createError by remember { mutableStateOf<StreamStateCreateError?>(null) }
@@ -161,7 +163,7 @@ internal fun StreamScreen(
 				else R.string.remote_data_connecting
 			))
 			// Keep the spinner until the decoder has actually received a frame (black screen otherwise)
-			StreamStateConnected -> if(!firstFrameSeen) HudSpinner(stringResource(R.string.connecting))
+			StreamStateConnected -> if(!firstFrameSeen && !displayRestricted) HudSpinner(stringResource(R.string.connecting))
 			StreamStateDisconnecting -> HudSpinner(stringResource(R.string.disconnecting))
 			else -> {}
 		}
@@ -239,7 +241,21 @@ internal fun StreamScreen(
 		)
 	}
 
-	if(disconnectDialogVisible)
+	if(displayRestricted && state is StreamStateConnected && pinDialog == null)
+	{
+		PsAlertDialog(
+			onDismissRequest = onQuit,
+			title = { Text(stringResource(R.string.stream_display_restricted)) },
+			text = { Text(stringResource(if(goHomeFailed) R.string.stream_go_home_failed else R.string.stream_display_restricted_summary)) },
+			confirmButton = {
+				TextButton(onClick = { goHomeFailed = !session.goHome() }) {
+					Text(stringResource(R.string.stream_go_home))
+				}
+			},
+			dismissButton = { TextButton(onClick = onQuit) { Text(stringResource(R.string.disconnect)) } }
+		)
+	}
+	else if(disconnectDialogVisible)
 	{
 		PsAlertDialog(
 			onDismissRequest = { session.dismissDisconnectDialog() },
